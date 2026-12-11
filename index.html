@@ -10,9 +10,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
   <!-- Three.js para los íconos 3D interactivos en tiempo real -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
@@ -22,39 +19,27 @@
   <!-- QRCode.js para generar códigos QR escaneables de cada enlace institucional -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            display: ['Outfit', 'sans-serif'],
-            sans: ['Plus Jakarta Sans', 'sans-serif'],
-          },
-          colors: {
-            ucn: {
-              deep: '#071128',
-              navy: '#0F224F',
-              royal: '#1A3673',
-              cyan: '#00C2FF',
-              sky: '#38BDF8',
-              gold: '#F5C542',
-              amber: '#F59E0B',
-            },
-          },
-        },
-      },
-    };
-  </script>
-
   <style>
+    /* =========================================================================
+       TOKENS DE DISEÑO Y RESET BASE (100% CSS NATIVO)
+       ========================================================================= */
     :root {
       --ucn-deep: #071128;
       --ucn-navy: #0f224f;
+      --ucn-royal: #1a3673;
       --ucn-cyan: #00c2ff;
+      --ucn-sky: #38bdf8;
       --ucn-gold: #f5c542;
+      --ucn-amber: #f59e0b;
+      --text-primary: #f8fafc;
+      --text-secondary: #e2e8f0;
+      --text-muted: #cbd5e1;
+      --text-subtle: #94a3b8;
+      --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
@@ -64,17 +49,66 @@
       padding: 0;
       overflow-x: hidden;
       background-color: var(--ucn-deep);
-      color: #f8fafc;
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    body::selection, body *::selection {
+      background-color: var(--ucn-cyan);
+      color: var(--ucn-deep);
+    }
+
+    h1, h2, h3, h4, p {
+      margin: 0;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Utilidades de estado para JS */
+    .hidden {
+      display: none !important;
+    }
+
+    .flex {
+      display: flex !important;
     }
 
     /* Fondo estelar animado con auroras institucionales */
     .aurora-bg {
+      position: relative;
       background:
         radial-gradient(circle at 12% 18%, rgba(0, 194, 255, 0.18), transparent 40%),
         radial-gradient(circle at 88% 15%, rgba(245, 197, 66, 0.14), transparent 38%),
         radial-gradient(circle at 50% 85%, rgba(26, 54, 115, 0.55), transparent 55%),
         linear-gradient(160deg, #050c1f 0%, #0a1838 48%, #071128 100%);
+    }
+
+    /* Contenedor principal de la aplicación */
+    .app-shell {
+      position: relative;
+      z-index: 10;
+      max-width: 80rem;
+      margin: 0 auto;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
     }
 
     /* Tarjetas con efecto vidrio esmerilado premium */
@@ -93,6 +127,325 @@
       border: 1px solid rgba(255, 255, 255, 0.12);
     }
 
+    /* =========================================================================
+       HEADER INSTITUCIONAL
+       ========================================================================= */
+    .site-header {
+      border-radius: 1.5rem;
+      padding: 0.875rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 0.875rem;
+    }
+
+    .brand-emblem {
+      width: 3rem;
+      height: 3rem;
+      border-radius: 1rem;
+      background: linear-gradient(135deg, rgba(0, 194, 255, 0.3), var(--ucn-royal), var(--ucn-deep));
+      border: 1px solid rgba(0, 194, 255, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 18px rgba(0, 194, 255, 0.2);
+      flex-shrink: 0;
+    }
+
+    .brand-emblem-svg {
+      width: 2.25rem;
+      height: 2.25rem;
+      display: block;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .brand-badge {
+      padding: 0.125rem 0.625rem;
+      border-radius: 9999px;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(245, 197, 66, 0.2);
+      color: var(--ucn-gold);
+      border: 1px solid rgba(245, 197, 66, 0.4);
+    }
+
+    .brand-subtitle {
+      font-size: 0.75rem;
+      color: rgba(186, 230, 253, 0.82);
+      font-weight: 500;
+    }
+
+    .brand-subtitle-accent {
+      color: var(--ucn-cyan);
+      font-weight: 600;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      margin-left: auto;
+    }
+
+    .passport-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      padding: 0.5rem 0.875rem;
+      border-radius: 1rem;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .passport-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .passport-emoji {
+      font-size: 1.125rem;
+      line-height: 1;
+    }
+
+    .passport-meta {
+      text-align: left;
+      line-height: 1.2;
+    }
+
+    .passport-label {
+      font-size: 0.625rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #7dd3fc;
+      font-weight: 700;
+    }
+
+    .passport-count {
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .passport-track {
+      width: 3.5rem;
+      height: 0.5rem;
+      background: rgba(7, 17, 40, 0.8);
+      border-radius: 9999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .passport-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--ucn-cyan), var(--ucn-gold));
+      border-radius: 9999px;
+      transition: width 0.5s ease;
+    }
+
+    .sound-btn {
+      padding: 0.625rem;
+      border-radius: 1rem;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s ease;
+    }
+
+    .sound-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .icon-svg {
+      width: 1.25rem;
+      height: 1.25rem;
+      display: block;
+    }
+
+    .icon-cyan {
+      color: var(--ucn-cyan);
+    }
+
+    .icon-muted {
+      color: var(--text-subtle);
+    }
+
+    /* =========================================================================
+       HERO INTRO
+       ========================================================================= */
+    .hero-section {
+      text-align: center;
+      max-width: 48rem;
+      margin: 0 auto;
+      padding: 0 0.5rem;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.25rem 0.875rem;
+      border-radius: 9999px;
+      background: rgba(0, 194, 255, 0.15);
+      border: 1px solid rgba(0, 194, 255, 0.35);
+      color: var(--ucn-cyan);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.625rem;
+    }
+
+    .ping-dot {
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 9999px;
+      background-color: var(--ucn-gold);
+      animation: pingDot 1.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+
+    @keyframes pingDot {
+      75%, 100% {
+        transform: scale(2);
+        opacity: 0;
+      }
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 1.875rem;
+      letter-spacing: -0.025em;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+
+    .hero-gradient-text {
+      background: linear-gradient(90deg, var(--ucn-cyan), #7dd3fc, var(--ucn-gold));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-desc {
+      margin-top: 0.5rem;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       GRID PRINCIPAL: RULETA + PANEL DE EXPLORACIÓN 3D
+       ========================================================================= */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .wheel-column,
+    .detail-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      scroll-margin-top: 1rem;
+    }
+
+    .wheel-column {
+      align-items: center;
+    }
+
+    .wheel-panel {
+      border-radius: 2rem;
+      padding: 1rem;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .wheel-topbar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      color: rgba(186, 230, 253, 0.85);
+      margin-bottom: 0.75rem;
+      padding: 0 0.25rem;
+    }
+
+    .wheel-hint {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      font-weight: 600;
+    }
+
+    .live-dot {
+      display: inline-block;
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 9999px;
+      background-color: #34d399;
+    }
+
+    .spin-status-badge {
+      padding: 0.125rem 0.625rem;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--ucn-gold);
+      font-weight: 700;
+    }
+
+    .spin-status-badge.is-spinning {
+      background: rgba(0, 194, 255, 0.25);
+      color: var(--ucn-cyan);
+      animation: softPulse 1.2s ease-in-out infinite;
+    }
+
+    .spin-status-badge.is-landed {
+      background: rgba(245, 197, 66, 0.2);
+      color: var(--ucn-gold);
+    }
+
+    @keyframes softPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+
     /* Escenario 3D de la ruleta */
     .wheel-stage {
       position: relative;
@@ -102,6 +455,18 @@
       margin: 0 auto;
       user-select: none;
       touch-action: none;
+    }
+
+    .wheel-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 9999px;
+      cursor: grab;
+    }
+
+    .wheel-canvas:active {
+      cursor: grabbing;
     }
 
     /* Halo luminoso pulsante detrás de la ruleta */
@@ -138,6 +503,9 @@
     }
 
     .wheel-pointer {
+      width: 3rem;
+      height: 3.5rem;
+      display: block;
       transform-origin: 50% 18%;
       transition: transform 0.06s ease-out;
     }
@@ -186,6 +554,22 @@
       filter: brightness(0.92);
     }
 
+    .hub-star-svg {
+      width: 1.5rem;
+      height: 1.5rem;
+      margin-bottom: 0.125rem;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+    }
+
+    .hub-spin-text {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 0.6875rem;
+      letter-spacing: 0.06em;
+      color: var(--ucn-deep);
+      line-height: 1;
+    }
+
     /* Capa de íconos 3D SVG sincronizada con la rotación de la ruleta */
     .wheel-icons-overlay {
       position: absolute;
@@ -208,6 +592,12 @@
       transition: transform 0.25s ease;
     }
 
+    .slice-3d-badge svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
     @media (max-width: 480px) {
       .slice-3d-badge {
         width: 42px;
@@ -217,10 +607,30 @@
       }
     }
 
-    /* Botón CTA principal estilo 3D brillante */
+    /* Botonera debajo de la Ruleta */
+    .wheel-actions {
+      width: 100%;
+      margin-top: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+
     .btn-3d-gold {
       background: linear-gradient(135deg, #fde047 0%, #f59e0b 55%, #d97706 100%);
-      color: #071128;
+      color: var(--ucn-deep);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.875rem;
+      padding: 0.875rem 1.75rem;
+      border-radius: 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.625rem;
+      cursor: pointer;
       box-shadow:
         0 10px 25px rgba(245, 158, 11, 0.35),
         inset 0 2px 0 rgba(255, 255, 255, 0.6),
@@ -239,6 +649,31 @@
     .btn-3d-gold:active:not(:disabled) {
       transform: translateY(3px);
       box-shadow: 0 3px 10px rgba(245, 158, 11, 0.3), 0 1px 0 #92400e;
+    }
+
+    .btn-3d-gold:disabled {
+      opacity: 0.75;
+      cursor: not-allowed;
+    }
+
+    .btn-unexplored {
+      padding: 0.875rem 1.25rem;
+      border-radius: 1rem;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.875rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-unexplored:hover {
+      background: rgba(255, 255, 255, 0.2);
     }
 
     .btn-3d-cyan {
@@ -260,8 +695,189 @@
       transform: translateY(2px);
     }
 
+    /* Mapa de 8 estaciones */
+    .stations-map {
+      width: 100%;
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .stations-map-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.625rem;
+    }
+
+    .stations-map-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: rgba(125, 211, 252, 0.9);
+    }
+
+    .stations-map-keys {
+      font-size: 0.6875rem;
+      color: var(--text-subtle);
+    }
+
+    .stations-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    .station-pill {
+      padding: 0.5rem 0.625rem;
+      border-radius: 0.75rem;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-subtle);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-width: 0;
+    }
+
+    .station-pill:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+
+    .station-pill.is-done {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.15);
+      color: #f1f5f9;
+    }
+
+    .station-pill.is-done:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .station-pill.is-active {
+      background: rgba(0, 194, 255, 0.25);
+      border-color: var(--ucn-cyan);
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(0, 194, 255, 0.2);
+      transform: scale(1.02);
+    }
+
+    .station-pill-num {
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.625rem;
+      font-weight: 900;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+    }
+
+    .station-pill-num.is-done {
+      background: var(--ucn-gold);
+      color: var(--ucn-deep);
+    }
+
+    .station-pill-label {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =========================================================================
+       TARJETA DE DETALLE + VISOR THREE.JS + PEXELS
+       ========================================================================= */
+    .detail-card {
+      border-radius: 2rem;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      scroll-margin-top: 1rem;
+    }
+
+    .detail-hero {
+      position: relative;
+      height: 14rem;
+      overflow: hidden;
+      background-color: var(--ucn-navy);
+    }
+
+    .detail-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: opacity 0.5s ease;
+    }
+
+    .detail-hero-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, #091636 0%, rgba(9, 22, 54, 0.55) 55%, transparent 100%);
+    }
+
+    .detail-hero-top {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      right: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .detail-badge {
+      padding: 0.375rem 0.875rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background-color: var(--ucn-gold);
+      color: var(--ucn-deep);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .pexels-credit {
+      padding: 0.25rem 0.625rem;
+      border-radius: 9999px;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
     /* Escenario del visor Three.js 3D interactivo */
+    .three-pedestal-wrap {
+      position: absolute;
+      bottom: 0.75rem;
+      right: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
     .three-pedestal {
+      width: 7rem;
+      height: 7rem;
+      border-radius: 1.5rem;
+      overflow: hidden;
+      position: relative;
       background: radial-gradient(circle at 50% 35%, rgba(0, 194, 255, 0.25), rgba(7, 17, 40, 0.92) 72%);
       border: 2px solid rgba(56, 189, 248, 0.45);
       box-shadow:
@@ -274,6 +890,715 @@
 
     .three-pedestal:active {
       cursor: grabbing;
+    }
+
+    .three-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .three-hint {
+      position: absolute;
+      bottom: 0.25rem;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 0.125rem 0.5rem;
+      border-radius: 9999px;
+      background: rgba(0, 0, 0, 0.6);
+      font-size: 0.5625rem;
+      font-weight: 700;
+      color: var(--ucn-cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .detail-hero-titles {
+      position: absolute;
+      bottom: 1rem;
+      left: 1.25rem;
+      right: 9rem;
+    }
+
+    .detail-subtitle {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--ucn-cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.25rem;
+    }
+
+    .detail-title {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 1.5rem;
+      color: #ffffff;
+      line-height: 1.15;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+    }
+
+    .detail-body {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .detail-description {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .detail-highlights {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+
+    .highlight-card {
+      border-radius: 1rem;
+      padding: 0.875rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .highlight-icon {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 0.75rem;
+      background: rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+
+    .highlight-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.875rem;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    .highlight-text {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.125rem;
+      line-height: 1.5;
+    }
+
+    .detail-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.625rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .action-spin-cta {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border-radius: 1rem;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.875rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      cursor: pointer;
+    }
+
+    .action-row {
+      display: flex;
+      align-items: stretch;
+      gap: 0.5rem;
+    }
+
+    .action-link {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      border-radius: 1rem;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      transition: all 0.2s ease;
+    }
+
+    .action-link-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+
+    .action-link-secondary:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .action-arrow {
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .btn-qr {
+      padding: 0.625rem 0.875rem;
+      border-radius: 1rem;
+      background: rgba(245, 197, 66, 0.2);
+      border: 1px solid rgba(245, 197, 66, 0.45);
+      color: var(--ucn-gold);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-qr:hover {
+      background: rgba(245, 197, 66, 0.32);
+    }
+
+    .detail-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 0.5rem;
+      font-size: 0.75rem;
+      color: var(--text-subtle);
+    }
+
+    .nav-step-btn {
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.75rem;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-secondary);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .nav-step-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .station-counter {
+      font-family: var(--font-display);
+      font-weight: 700;
+      color: #7dd3fc;
+    }
+
+    .back-to-wheel-btn {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border-radius: 1rem;
+      background: rgba(245, 197, 66, 0.15);
+      border: 1px solid rgba(245, 197, 66, 0.45);
+      color: var(--ucn-gold);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .back-to-wheel-btn:hover {
+      background: rgba(245, 197, 66, 0.25);
+    }
+
+    /* Mini-Galería Pexels */
+    .gallery-panel {
+      border-radius: 1.5rem;
+      padding: 1rem;
+    }
+
+    .gallery-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+    }
+
+    .gallery-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.875rem;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .gallery-star {
+      color: var(--ucn-gold);
+    }
+
+    .gallery-subtitle {
+      font-size: 0.6875rem;
+      color: rgba(125, 211, 252, 0.8);
+      font-weight: 500;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.625rem;
+    }
+
+    .gallery-item {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      border-radius: 1rem;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      cursor: pointer;
+      transition: border-color 0.25s ease;
+    }
+
+    .gallery-item:hover {
+      border-color: var(--ucn-gold);
+    }
+
+    .gallery-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s ease;
+    }
+
+    .gallery-item:hover .gallery-img {
+      transform: scale(1.1);
+    }
+
+    .gallery-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.82), transparent 65%);
+      display: flex;
+      align-items: flex-end;
+      padding: 0.5rem;
+    }
+
+    .gallery-caption {
+      font-size: 0.625rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.2;
+      text-align: left;
+    }
+
+    /* =========================================================================
+       FOOTER INSTITUCIONAL
+       ========================================================================= */
+    .site-footer {
+      border-radius: 1.5rem;
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-align: center;
+    }
+
+    .footer-star {
+      color: var(--ucn-gold);
+      font-weight: 700;
+    }
+
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .footer-link-primary {
+      color: var(--ucn-cyan);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    .footer-link-primary:hover {
+      color: #ffffff;
+    }
+
+    .footer-divider {
+      color: rgba(255, 255, 255, 0.25);
+    }
+
+    .footer-link-muted {
+      color: var(--text-subtle);
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    .footer-link-muted:hover {
+      color: #ffffff;
+    }
+
+    /* =========================================================================
+       MODALES (CÓDIGO QR & PASAPORTE DEL GRADUADO)
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .modal-dialog {
+      width: 100%;
+      text-align: center;
+      position: relative;
+    }
+
+    .modal-dialog-qr {
+      max-width: 24rem;
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      border-color: rgba(0, 194, 255, 0.4);
+    }
+
+    .modal-dialog-passport {
+      max-width: 32rem;
+      border-radius: 2rem;
+      padding: 1.5rem;
+      border: 2px solid rgba(245, 197, 66, 0.6);
+    }
+
+    .modal-close-btn {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .modal-close-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .qr-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      background: rgba(0, 194, 255, 0.2);
+      color: var(--ucn-cyan);
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .qr-modal-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: #ffffff;
+      margin-bottom: 0.25rem;
+    }
+
+    .qr-modal-url {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      word-break: break-all;
+    }
+
+    .qr-frame {
+      background: #ffffff;
+      padding: 1rem;
+      border-radius: 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.45);
+      border: 4px solid rgba(245, 197, 66, 0.7);
+      margin-bottom: 1rem;
+    }
+
+    .qr-box {
+      width: 12rem;
+      height: 12rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-fallback-text {
+      color: var(--ucn-navy);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 1rem;
+    }
+
+    .qr-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.625rem;
+    }
+
+    .qr-open-btn {
+      flex: 1;
+      padding: 0.625rem 1rem;
+      border-radius: 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .qr-copy-btn {
+      padding: 0.625rem 1rem;
+      border-radius: 0.75rem;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .qr-copy-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Pasaporte modal */
+    .passport-trophy {
+      width: 5rem;
+      height: 5rem;
+      margin: 0 auto 0.75rem;
+      border-radius: 1.5rem;
+      background: linear-gradient(135deg, var(--ucn-gold), #fbbf24, #d97706);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.25rem;
+      box-shadow: 0 20px 38px rgba(245, 197, 66, 0.4);
+    }
+
+    .passport-pill {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      background: rgba(245, 197, 66, 0.2);
+      color: var(--ucn-gold);
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.5rem;
+    }
+
+    .passport-heading {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 1.5rem;
+      color: #ffffff;
+      margin-bottom: 0.5rem;
+    }
+
+    .passport-text {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+
+    .passport-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+      text-align: left;
+      margin-bottom: 1.25rem;
+    }
+
+    .passport-item {
+      padding: 0.625rem;
+      border-radius: 0.75rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-subtle);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      min-width: 0;
+    }
+
+    .passport-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .passport-item.is-done {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(52, 211, 153, 0.4);
+      color: #ffffff;
+    }
+
+    .passport-item-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .certificate-box {
+      background: linear-gradient(135deg, var(--ucn-navy), var(--ucn-royal), var(--ucn-deep));
+      padding: 1rem;
+      border-radius: 1rem;
+      border: 1px solid rgba(245, 197, 66, 0.5);
+      margin-bottom: 1rem;
+    }
+
+    .certificate-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--ucn-gold);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.5rem;
+    }
+
+    .certificate-input {
+      width: 100%;
+      padding: 0.625rem 0.875rem;
+      border-radius: 0.75rem;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+      outline: none;
+    }
+
+    .certificate-input::placeholder {
+      color: var(--text-subtle);
+    }
+
+    .certificate-input:focus {
+      border-color: var(--ucn-cyan);
+    }
+
+    .certificate-preview {
+      padding: 0.875rem;
+      border-radius: 0.75rem;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .certificate-kicker {
+      font-size: 0.625rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--ucn-cyan);
+      font-weight: 700;
+    }
+
+    .certificate-name {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 1.25rem;
+      color: var(--ucn-gold);
+      margin-top: 0.25rem;
+    }
+
+    .certificate-quote {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+      font-style: italic;
+    }
+
+    .passport-continue-btn {
+      width: 100%;
+      padding: 0.75rem 1rem;
+    }
+
+    /* =========================================================================
+       TOASTS Y ANIMACIONES
+       ========================================================================= */
+    .toast-container {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      pointer-events: none;
+    }
+
+    .toast-item {
+      pointer-events: auto;
+      border: 1px solid rgba(0, 194, 255, 0.4);
+      border-radius: 1rem;
+      padding: 0.75rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .toast-icon {
+      font-size: 1rem;
+      line-height: 1;
     }
 
     /* Animación suave Ken Burns en imágenes de graduados Pexels */
@@ -312,6 +1637,15 @@
       }
     }
 
+    /* Resplandor de enfoque al desplazarse hacia la tarjeta de contenido en móvil */
+    .card-focus-pulse {
+      box-shadow:
+        0 0 0 2px rgba(245, 197, 66, 0.85),
+        0 0 36px rgba(0, 194, 255, 0.45),
+        0 24px 60px rgba(2, 8, 23, 0.6) !important;
+      transition: box-shadow 0.45s ease;
+    }
+
     /* Canvas de estrellas y confeti */
     #starsCanvas, #confettiCanvas {
       position: fixed;
@@ -328,10 +1662,173 @@
     ::-webkit-scrollbar-track { background: #071128; }
     ::-webkit-scrollbar-thumb { background: #1e3a8a; border-radius: 99px; }
     ::-webkit-scrollbar-thumb:hover { background: #00c2ff; }
+
+    /* =========================================================================
+       MEDIA QUERIES RESPONSIVAS (TABLET Y ESCRITORIO)
+       ========================================================================= */
+    @media (min-width: 640px) {
+      .app-shell {
+        padding: 1.5rem;
+      }
+
+      .site-header {
+        padding: 0.875rem 1.5rem;
+      }
+
+      .brand-title {
+        font-size: 1.25rem;
+      }
+
+      .brand-subtitle {
+        font-size: 0.875rem;
+      }
+
+      .header-controls {
+        gap: 0.75rem;
+      }
+
+      .passport-count {
+        font-size: 0.875rem;
+      }
+
+      .passport-track {
+        width: 5rem;
+      }
+
+      .hero-title {
+        font-size: 2.25rem;
+      }
+
+      .hero-desc {
+        font-size: 1rem;
+      }
+
+      .wheel-panel {
+        padding: 1.75rem;
+      }
+
+      .wheel-pointer {
+        width: 3.5rem;
+        height: 4rem;
+      }
+
+      .hub-star-svg {
+        width: 1.75rem;
+        height: 1.75rem;
+      }
+
+      .hub-spin-text {
+        font-size: 0.875rem;
+      }
+
+      .btn-3d-gold {
+        font-size: 1rem;
+      }
+
+      .stations-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .detail-hero {
+        height: 16rem;
+      }
+
+      .three-pedestal {
+        width: 8rem;
+        height: 8rem;
+      }
+
+      .detail-hero-titles {
+        right: 10rem;
+      }
+
+      .detail-subtitle {
+        font-size: 0.875rem;
+      }
+
+      .detail-title {
+        font-size: 1.875rem;
+      }
+
+      .detail-body {
+        padding: 1.75rem;
+      }
+
+      .detail-description {
+        font-size: 1rem;
+      }
+
+      .detail-highlights {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .action-link {
+        font-size: 0.875rem;
+      }
+
+      .back-to-wheel-btn {
+        font-size: 0.875rem;
+      }
+
+      .gallery-panel {
+        padding: 1.25rem;
+      }
+
+      .gallery-title {
+        font-size: 1rem;
+      }
+
+      .site-footer {
+        flex-direction: row;
+      }
+
+      .footer-brand {
+        text-align: left;
+      }
+
+      .modal-dialog-passport {
+        padding: 2rem;
+      }
+
+      .passport-heading {
+        font-size: 1.875rem;
+      }
+
+      .toast-item {
+        font-size: 0.875rem;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .app-shell {
+        padding: 1.5rem 2rem;
+      }
+
+      .hero-title {
+        font-size: 3rem;
+      }
+
+      .main-grid {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 2rem;
+      }
+
+      .wheel-column {
+        grid-column: span 6;
+      }
+
+      .detail-column {
+        grid-column: span 6;
+      }
+
+      .back-to-wheel-btn {
+        display: none;
+      }
+    }
   </style>
 </head>
 
-<body class="aurora-bg min-h-screen relative selection:bg-ucn-cyan selection:text-ucn-deep">
+<body class="aurora-bg">
   <!-- Fondo animado de partículas estelares -->
   <canvas id="starsCanvas"></canvas>
 
@@ -339,14 +1836,14 @@
   <canvas id="confettiCanvas"></canvas>
 
   <!-- Contenedor principal -->
-  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex flex-col gap-6">
+  <div class="app-shell">
 
     <!-- ==================== HEADER INSTITUCIONAL ==================== -->
-    <header class="glass-panel rounded-3xl px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3.5">
+    <header class="glass-panel site-header">
+      <div class="brand-lockup">
         <!-- Emblema 3D Estrella Brújula UCN -->
-        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-ucn-cyan/30 via-ucn-royal to-ucn-deep border border-ucn-cyan/50 flex items-center justify-center shadow-lg shadow-ucn-cyan/20 shrink-0">
-          <svg viewBox="0 0 64 64" class="w-9 h-9" aria-hidden="true">
+        <div class="brand-emblem">
+          <svg viewBox="0 0 64 64" class="brand-emblem-svg" aria-hidden="true">
             <defs>
               <linearGradient id="logoStar" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#ffffff" />
@@ -360,38 +1857,34 @@
           </svg>
         </div>
         <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="font-display font-extrabold text-base sm:text-xl tracking-tight text-white">
-              Católica del Norte
-            </span>
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-ucn-gold/20 text-ucn-gold border border-ucn-gold/40">
-              Graduado UCN
-            </span>
+          <div class="brand-title-row">
+            <span class="brand-title">Católica del Norte</span>
+            <span class="brand-badge">Graduado UCN</span>
           </div>
-          <p class="text-xs sm:text-sm text-sky-200/80 font-medium">
-            Fundación Universitaria · <span class="text-ucn-cyan font-semibold">Cambias de etapa, no de familia.</span>
+          <p class="brand-subtitle">
+            Fundación Universitaria · <span class="brand-subtitle-accent">Cambias de etapa, no de familia.</span>
           </p>
         </div>
       </div>
 
       <!-- Controles de Progreso y Sonido -->
-      <div class="flex items-center gap-2.5 sm:gap-3 ml-auto">
+      <div class="header-controls">
         <!-- Indicador Pasaporte del Graduado -->
         <button
           id="passportBadgeBtn"
           type="button"
-          class="flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 transition cursor-pointer"
+          class="passport-btn"
           title="Ver tu progreso de exploración"
         >
-          <span class="text-lg">🎓</span>
-          <div class="text-left leading-tight">
-            <div class="text-[10px] uppercase tracking-wider text-sky-300 font-bold">Pasaporte</div>
-            <div class="text-xs sm:text-sm font-display font-extrabold text-white">
+          <span class="passport-emoji">🎓</span>
+          <div class="passport-meta">
+            <div class="passport-label">Pasaporte</div>
+            <div class="passport-count">
               <span id="discoveredCount">0</span> / 8 descubiertos
             </div>
           </div>
-          <div class="w-14 sm:w-20 h-2 bg-ucn-deep/80 rounded-full overflow-hidden border border-white/10">
-            <div id="passportBar" class="h-full bg-gradient-to-r from-ucn-cyan to-ucn-gold rounded-full transition-all duration-500" style="width: 0%"></div>
+          <div class="passport-track">
+            <div id="passportBar" class="passport-fill"></div>
           </div>
         </button>
 
@@ -399,15 +1892,15 @@
         <button
           id="soundToggleBtn"
           type="button"
-          class="p-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-white transition flex items-center justify-center"
+          class="sound-btn"
           aria-label="Activar o silenciar sonido"
           title="Sonido interactivo"
         >
-          <svg id="soundOnIcon" class="w-5 h-5 text-ucn-cyan" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg id="soundOnIcon" class="icon-svg icon-cyan" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
           </svg>
-          <svg id="soundOffIcon" class="w-5 h-5 text-slate-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg id="soundOffIcon" class="icon-svg icon-muted hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6" />
           </svg>
@@ -416,35 +1909,33 @@
     </header>
 
     <!-- ==================== HERO INTRO COMPACTO ==================== -->
-    <section class="text-center max-w-3xl mx-auto px-2">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-ucn-cyan/15 border border-ucn-cyan/35 text-ucn-cyan text-xs font-bold uppercase tracking-wider mb-2.5">
-        <span class="w-2 h-2 rounded-full bg-ucn-gold animate-ping"></span>
+    <section class="hero-section">
+      <div class="hero-pill">
+        <span class="ping-dot"></span>
         ¡Aún hay mucho por descubrir!
       </div>
-      <h1 class="font-display font-black text-3xl sm:text-4xl lg:text-5xl tracking-tight text-white leading-tight">
+      <h1 class="hero-title">
         Explora tu universo como
-        <span class="bg-gradient-to-r from-ucn-cyan via-sky-300 to-ucn-gold bg-clip-text text-transparent">
-          Graduado UCN
-        </span>
+        <span class="hero-gradient-text">Graduado UCN</span>
       </h1>
-      <p class="mt-2 text-sm sm:text-base text-slate-300">
+      <p class="hero-desc">
         Gira la ruleta con un clic o deslízala con tu mano, rota los <strong>íconos en 3D</strong> y descubre todos los beneficios, oportunidades y mensajes que la Católica del Norte tiene para ti.
       </p>
     </section>
 
     <!-- ==================== ZONA PRINCIPAL: RULETA + PANEL DE EXPLORACIÓN 3D ==================== -->
-    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+    <main class="main-grid">
 
       <!-- COLUMNA IZQUIERDA: RULETA INTERACTIVA -->
-      <section class="lg:col-span-6 flex flex-col items-center gap-5">
-        <div class="glass-panel rounded-[2rem] p-4 sm:p-7 w-full flex flex-col items-center relative overflow-hidden">
+      <section id="wheelSection" class="wheel-column">
+        <div class="glass-panel wheel-panel">
           <!-- Etiqueta superior sutil -->
-          <div class="w-full flex items-center justify-between text-xs text-sky-200/80 mb-3 px-1">
-            <span class="flex items-center gap-1.5 font-semibold">
-              <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+          <div class="wheel-topbar">
+            <span class="wheel-hint">
+              <span class="live-dot"></span>
               Arrastra la ruleta o pulsa GIRAR
             </span>
-            <span id="spinStatusBadge" class="px-2.5 py-0.5 rounded-full bg-white/10 text-ucn-gold font-bold">
+            <span id="spinStatusBadge" class="spin-status-badge">
               Lista para girar
             </span>
           </div>
@@ -455,7 +1946,7 @@
 
             <!-- Puntero 3D Metálico Superior -->
             <div class="wheel-pointer-wrap">
-              <svg id="wheelPointer" class="wheel-pointer w-12 h-14 sm:w-14 sm:h-16" viewBox="0 0 60 72">
+              <svg id="wheelPointer" class="wheel-pointer" viewBox="0 0 60 72">
                 <defs>
                   <linearGradient id="ptrGold" x1="0" y1="0" x2="1" y2="1">
                     <stop offset="0%" stop-color="#fff8d6" />
@@ -474,30 +1965,24 @@
             </div>
 
             <!-- Canvas de alta resolución para la ruleta -->
-            <canvas id="wheelCanvas" class="w-full h-full block rounded-full cursor-grab active:cursor-grabbing"></canvas>
+            <canvas id="wheelCanvas" class="wheel-canvas"></canvas>
 
             <!-- Capa de íconos 3D SVG sincronizada con la rotación -->
             <div id="wheelIconsOverlay" class="wheel-icons-overlay"></div>
 
             <!-- Botón Central 3D GIRAR -->
             <button id="hubSpinBtn" type="button" class="hub-spin-btn" aria-label="Girar la ruleta">
-              <svg viewBox="0 0 40 40" class="w-6 h-6 sm:w-7 sm:h-7 mb-0.5 drop-shadow">
+              <svg viewBox="0 0 40 40" class="hub-star-svg">
                 <path d="M20 3 L23.5 16.5 L37 20 L23.5 23.5 L20 37 L16.5 23.5 L3 20 L16.5 16.5 Z" fill="#071128" />
               </svg>
-              <span class="font-display font-black text-[11px] sm:text-sm tracking-wider text-ucn-deep leading-none">
-                GIRAR
-              </span>
+              <span class="hub-spin-text">GIRAR</span>
             </button>
           </div>
 
           <!-- Botonera debajo de la Ruleta -->
-          <div class="w-full mt-6 flex flex-wrap items-center justify-center gap-3">
-            <button
-              id="mainSpinBtn"
-              type="button"
-              class="btn-3d-gold font-display font-extrabold text-sm sm:text-base px-7 py-3.5 rounded-2xl flex items-center gap-2.5 cursor-pointer"
-            >
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <div class="wheel-actions">
+            <button id="mainSpinBtn" type="button" class="btn-3d-gold">
+              <svg class="icon-svg" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
               <span>Girar la Ruleta</span>
@@ -506,7 +1991,7 @@
             <button
               id="spinUnexploredBtn"
               type="button"
-              class="px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-display font-bold text-sm transition flex items-center gap-2 cursor-pointer"
+              class="btn-unexplored"
               title="Gira directo hacia una estación que aún no hayas descubierto"
             >
               <span>✨</span>
@@ -515,102 +2000,92 @@
           </div>
 
           <!-- Atajo de Navegación Directa por Estaciones (8 píldoras interactivas) -->
-          <div class="w-full mt-5 pt-4 border-t border-white/10">
-            <div class="flex items-center justify-between mb-2.5">
-              <span class="text-xs font-bold uppercase tracking-wider text-sky-300/90">
-                Mapa de Estaciones (clic para explorar)
-              </span>
-              <span class="text-[11px] text-slate-400">Teclas: Espacio / ← →</span>
+          <div class="stations-map">
+            <div class="stations-map-header">
+              <span class="stations-map-title">Mapa de Estaciones (clic para explorar)</span>
+              <span class="stations-map-keys">Teclas: Espacio / ← →</span>
             </div>
-            <div id="stationPills" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+            <div id="stationPills" class="stations-grid"></div>
           </div>
         </div>
       </section>
 
       <!-- COLUMNA DERECHA: TARJETA DE EXPLORACIÓN CON VISOR 3D THREE.JS + PEXELS -->
-      <section class="lg:col-span-6 flex flex-col gap-5">
-        <article id="detailCard" class="glass-panel rounded-[2rem] overflow-hidden flex flex-col reveal-card">
+      <section class="detail-column">
+        <article id="detailCard" class="glass-panel detail-card reveal-card">
           <!-- Cabecera con fotografía real de graduados de Pexels + Visor Three.js 3D -->
-          <div class="relative h-56 sm:h-64 overflow-hidden bg-ucn-navy">
+          <div class="detail-hero">
             <img
               id="detailPhoto"
               src="https://images.pexels.com/photos/7972743/pexels-photo-7972743.jpeg?auto=compress&cs=tinysrgb&w=900"
               alt="Graduados celebrando su logro universitario"
-              class="w-full h-full object-cover ken-burns transition-opacity duration-500"
+              class="detail-photo ken-burns"
               onerror="this.onerror=null;this.src='https://placehold.co/900x500/0f224f/38bdf8?text=Graduados+UCN';"
             />
             <!-- Degradado cinematográfico sobre la imagen -->
-            <div class="absolute inset-0 bg-gradient-to-t from-[#091636] via-[#091636]/55 to-transparent"></div>
+            <div class="detail-hero-gradient"></div>
 
             <!-- Etiqueta de categoría y crédito Pexels -->
-            <div class="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
-              <span id="detailBadge" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-ucn-gold text-ucn-deep shadow-lg">
-                Estación #1
-              </span>
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/45 backdrop-blur-md text-white/90 border border-white/15">
-                📷 Foto: Pexels
-              </span>
+            <div class="detail-hero-top">
+              <span id="detailBadge" class="detail-badge">Estación #1</span>
+              <span class="pexels-credit">📷 Foto: Pexels</span>
             </div>
 
             <!-- Escenario 3D Interactivo (Three.js Real-Time Canvas) -->
-            <div class="absolute bottom-3 right-4 flex flex-col items-center">
+            <div class="three-pedestal-wrap">
               <div
                 id="threeViewerContainer"
-                class="three-pedestal w-28 h-28 sm:w-32 sm:h-32 rounded-3xl overflow-hidden relative"
+                class="three-pedestal"
                 title="Arrastra para rotar el ícono 3D"
               >
-                <canvas id="threeIconCanvas" class="w-full h-full block"></canvas>
-                <span class="absolute bottom-1 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-black/60 text-[9px] font-bold text-ucn-cyan uppercase tracking-wider whitespace-nowrap pointer-events-none">
-                  3D · Arrastra
-                </span>
+                <canvas id="threeIconCanvas" class="three-canvas"></canvas>
+                <span class="three-hint">3D · Arrastra</span>
               </div>
             </div>
 
             <!-- Título superpuesto a la izquierda -->
-            <div class="absolute bottom-4 left-5 right-36 sm:right-40">
-              <p id="detailSubtitle" class="text-xs sm:text-sm font-bold text-ucn-cyan uppercase tracking-wider mb-1">
-                ¡Lo lograste y eso merece celebrarse!
-              </p>
-              <h2 id="detailTitle" class="font-display font-black text-2xl sm:text-3xl text-white leading-tight drop-shadow">
-                ¡Felicitaciones!
-              </h2>
+            <div class="detail-hero-titles">
+              <p id="detailSubtitle" class="detail-subtitle">¡Lo lograste y eso merece celebrarse!</p>
+              <h2 id="detailTitle" class="detail-title">¡Felicitaciones!</h2>
             </div>
           </div>
 
           <!-- Cuerpo del contenido de la estación -->
-          <div class="p-5 sm:p-7 flex flex-col gap-5">
+          <div class="detail-body">
             <!-- Texto principal -->
-            <div id="detailDescription" class="text-sm sm:text-base text-slate-200 leading-relaxed space-y-3"></div>
+            <div id="detailDescription" class="detail-description"></div>
 
-            <!-- Tarjetas destacadas internas (por ejemplo 20% descuento, $150.000, Consejos, etc.) -->
-            <div id="detailHighlights" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            <!-- Tarjetas destacadas internas -->
+            <div id="detailHighlights" class="detail-highlights"></div>
 
             <!-- Botones de Acción Institucionales + QR -->
-            <div id="detailActions" class="flex flex-col gap-2.5 pt-2 border-t border-white/10"></div>
+            <div id="detailActions" class="detail-actions"></div>
 
             <!-- Pie de tarjeta con navegación rápida -->
-            <div class="flex items-center justify-between pt-2 text-xs text-slate-400">
-              <button id="prevStationBtn" type="button" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/15 text-slate-200 font-semibold transition flex items-center gap-1.5 cursor-pointer">
-                ← Anterior
-              </button>
-              <span id="stationCounter" class="font-display font-bold text-sky-300">1 / 8</span>
-              <button id="nextStationBtn" type="button" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/15 text-slate-200 font-semibold transition flex items-center gap-1.5 cursor-pointer">
-                Siguiente →
-              </button>
+            <div class="detail-nav">
+              <button id="prevStationBtn" type="button" class="nav-step-btn">← Anterior</button>
+              <span id="stationCounter" class="station-counter">1 / 8</span>
+              <button id="nextStationBtn" type="button" class="nav-step-btn">Siguiente →</button>
             </div>
+
+            <!-- Botón rápido en móvil/tablet para volver a subir a la ruleta -->
+            <button id="backToWheelBtn" type="button" class="back-to-wheel-btn">
+              <span>🎡</span>
+              <span>Volver arriba para girar la ruleta ↑</span>
+            </button>
           </div>
         </article>
 
         <!-- Tarjeta Mini-Galería Inspiracional de Graduados Pexels -->
-        <div class="glass-panel rounded-3xl p-4 sm:p-5">
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="font-display font-bold text-sm sm:text-base text-white flex items-center gap-2">
-              <span class="text-ucn-gold">★</span>
+        <div class="glass-panel gallery-panel">
+          <div class="gallery-header">
+            <h3 class="gallery-title">
+              <span class="gallery-star">★</span>
               Comunidad de Graduados UCN
             </h3>
-            <span class="text-[11px] text-sky-300/80 font-medium">Galería Pexels</span>
+            <span class="gallery-subtitle">Galería Pexels</span>
           </div>
-          <div class="grid grid-cols-4 gap-2.5" id="pexelsStrip">
+          <div class="gallery-grid" id="pexelsStrip">
             <!-- Se llena dinámicamente para permitir vista rápida -->
           </div>
         </div>
@@ -618,108 +2093,88 @@
     </main>
 
     <!-- ==================== FOOTER INSTITUCIONAL ==================== -->
-    <footer class="glass-panel rounded-3xl px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-300">
-      <div class="flex items-center gap-2 text-center sm:text-left">
-        <span class="text-ucn-gold font-bold">✦</span>
+    <footer class="glass-panel site-footer">
+      <div class="footer-brand">
+        <span class="footer-star">✦</span>
         <span><strong>Católica del Norte Fundación Universitaria</strong> · Graduados UCN · Cambias de etapa, no de familia.</span>
       </div>
-      <div class="flex items-center gap-3">
-        <button id="openRectorQuickBtn" type="button" class="text-ucn-cyan hover:text-white font-semibold underline underline-offset-4 cursor-pointer">
-          Mensaje del Rector
-        </button>
-        <span class="text-white/25">|</span>
-        <button id="resetProgressBtn" type="button" class="text-slate-400 hover:text-white font-medium cursor-pointer">
-          Reiniciar recorrido
-        </button>
+      <div class="footer-actions">
+        <button id="openRectorQuickBtn" type="button" class="footer-link-primary">Mensaje del Rector</button>
+        <span class="footer-divider">|</span>
+        <button id="resetProgressBtn" type="button" class="footer-link-muted">Reiniciar recorrido</button>
       </div>
     </footer>
   </div>
 
   <!-- ==================== MODAL DE CÓDIGO QR ESCANEABLE ==================== -->
-  <div id="qrModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
-    <div class="glass-panel rounded-3xl max-w-sm w-full p-6 text-center relative border border-ucn-cyan/40 reveal-card">
-      <button id="closeQrModalBtn" type="button" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer" aria-label="Cerrar código QR">
-        ✕
-      </button>
-      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ucn-cyan/20 text-ucn-cyan text-xs font-bold mb-2">
-        📱 Escanea con tu celular
-      </div>
-      <h3 id="qrModalTitle" class="font-display font-extrabold text-xl text-white mb-1">Enlace Institucional</h3>
-      <p id="qrModalSubtitle" class="text-xs text-slate-300 mb-4 break-all"></p>
+  <div id="qrModal" class="modal-backdrop hidden">
+    <div class="glass-panel modal-dialog modal-dialog-qr reveal-card">
+      <button id="closeQrModalBtn" type="button" class="modal-close-btn" aria-label="Cerrar código QR">✕</button>
+      <div class="qr-pill">📱 Escanea con tu celular</div>
+      <h3 id="qrModalTitle" class="qr-modal-title">Enlace Institucional</h3>
+      <p id="qrModalSubtitle" class="qr-modal-url"></p>
 
-      <div class="bg-white p-4 rounded-2xl inline-flex items-center justify-center shadow-xl border-4 border-ucn-gold/70 mb-4">
-        <div id="qrCodeBox" class="w-48 h-48 flex items-center justify-center"></div>
+      <div class="qr-frame">
+        <div id="qrCodeBox" class="qr-box"></div>
       </div>
 
-      <div class="flex items-center justify-center gap-2.5">
-        <a id="qrOpenLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-3d-cyan px-4 py-2.5 rounded-xl text-xs font-bold flex-1">
+      <div class="qr-actions">
+        <a id="qrOpenLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-3d-cyan qr-open-btn">
           Abrir enlace ↗
         </a>
-        <button id="qrCopyLinkBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-white cursor-pointer">
-          Copiar URL
-        </button>
+        <button id="qrCopyLinkBtn" type="button" class="qr-copy-btn">Copiar URL</button>
       </div>
     </div>
   </div>
 
   <!-- ==================== MODAL PASAPORTE COMPLETADO (8/8) ==================== -->
-  <div id="passportModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-    <div class="glass-panel rounded-[2rem] max-w-lg w-full p-6 sm:p-8 text-center relative border-2 border-ucn-gold/60 reveal-card">
-      <button id="closePassportModalBtn" type="button" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer" aria-label="Cerrar pasaporte">
-        ✕
-      </button>
+  <div id="passportModal" class="modal-backdrop hidden">
+    <div class="glass-panel modal-dialog modal-dialog-passport reveal-card">
+      <button id="closePassportModalBtn" type="button" class="modal-close-btn" aria-label="Cerrar pasaporte">✕</button>
 
-      <div class="w-20 h-20 mx-auto mb-3 rounded-3xl bg-gradient-to-br from-ucn-gold via-amber-400 to-amber-600 flex items-center justify-center text-4xl shadow-2xl shadow-ucn-gold/40 float-3d">
-        🏆
-      </div>
+      <div class="passport-trophy float-3d">🏆</div>
 
-      <span class="inline-block px-3 py-1 rounded-full bg-ucn-gold/20 text-ucn-gold text-xs font-extrabold uppercase tracking-wider mb-2">
-        Pasaporte del Graduado UCN
-      </span>
-      <h3 id="passportModalHeading" class="font-display font-black text-2xl sm:text-3xl text-white mb-2">
-        ¡Tu Recorrido de Graduado!
-      </h3>
-      <p id="passportModalText" class="text-sm text-slate-300 mb-5">
+      <span class="passport-pill">Pasaporte del Graduado UCN</span>
+      <h3 id="passportModalHeading" class="passport-heading">¡Tu Recorrido de Graduado!</h3>
+      <p id="passportModalText" class="passport-text">
         Explora las 8 estaciones de la ruleta para desbloquear tu insignia oficial de Graduado Explorador Católica del Norte.
       </p>
 
       <!-- Lista visual de las 8 estaciones -->
-      <div id="passportGrid" class="grid grid-cols-2 gap-2 text-left mb-5"></div>
+      <div id="passportGrid" class="passport-grid"></div>
 
       <!-- Personalizador de Insignia cuando llega a 8/8 -->
-      <div id="certificateSection" class="hidden bg-gradient-to-br from-ucn-navy via-ucn-royal to-ucn-deep p-4 rounded-2xl border border-ucn-gold/50 mb-4">
-        <label for="graduateNameInput" class="block text-xs font-bold text-ucn-gold uppercase tracking-wider mb-2">
+      <div id="certificateSection" class="certificate-box hidden">
+        <label for="graduateNameInput" class="certificate-label">
           Personaliza tu insignia de celebración:
         </label>
         <input
           id="graduateNameInput"
           type="text"
           placeholder="Escribe tu nombre de Graduado UCN..."
-          class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-ucn-cyan mb-3"
+          class="certificate-input"
         />
-        <div class="p-3.5 rounded-xl bg-black/30 border border-white/10">
-          <div class="text-[10px] uppercase tracking-widest text-ucn-cyan font-bold">Católica del Norte · Insignia Oficial</div>
-          <div id="certificateNamePreview" class="font-display font-black text-xl text-ucn-gold mt-1">Orgulloso/a Graduado/a UCN</div>
-          <p class="text-xs text-slate-300 mt-1 italic">"Cambias de etapa, no de familia. Que tus conocimientos, valores y vocación de servicio transformen vidas."</p>
+        <div class="certificate-preview">
+          <div class="certificate-kicker">Católica del Norte · Insignia Oficial</div>
+          <div id="certificateNamePreview" class="certificate-name">Orgulloso/a Graduado/a UCN</div>
+          <p class="certificate-quote">"Cambias de etapa, no de familia. Que tus conocimientos, valores y vocación de servicio transformen vidas."</p>
         </div>
       </div>
 
-      <button id="continueExploreBtn" type="button" class="btn-3d-gold w-full py-3 rounded-2xl font-display font-extrabold text-sm cursor-pointer">
+      <button id="continueExploreBtn" type="button" class="btn-3d-gold passport-continue-btn">
         Seguir Explorando la Ruleta
       </button>
     </div>
   </div>
 
   <!-- ==================== TOAST DE NOTIFICACIONES (SIN ALERT) ==================== -->
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-[90] flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toastContainer" class="toast-container"></div>
 
   <!-- ==================== LÓGICA PRINCIPAL DE LA APLICACIÓN ==================== -->
   <script>
     /**
      * =========================================================================
-     * DATOS COMPLETOS DE LAS 8 ESTACIONES DEL GRADUADO UCN
-     * Extraídos íntegramente de "Ruleta graduados.pdf" y
-     * "Información para la pizza de graduado (1).docx"
+     * DATOS DE LAS 8 ESTACIONES DEL GRADUADO UCN (TEXTOS, ENLACES, PEXELS Y 3D)
      * =========================================================================
      */
     const STATIONS = [
@@ -727,372 +2182,479 @@
         id: 'felicitaciones',
         shortTitle: '¡Felicitaciones!',
         wheelLabel: 'FELICITACIONES',
+        badge: 'Celebración',
         subtitle: '¡Lo lograste y eso merece celebrarse!',
-        badge: 'Celebración UCN',
-        colorA: '#0ea5e9',
-        colorB: '#0369a1',
-        accentHex: '#38bdf8',
-        threeModel: 'cap',
-        photo: 'https://images.pexels.com/photos/7972743/pexels-photo-7972743.jpeg?auto=compress&cs=tinysrgb&w=900',
-        photoAlt: 'Graduados lanzando sus birretes al aire celebrando su logro',
         description: [
           'Detrás de este título hay horas de esfuerzo, sacrificios, aprendizajes y sueños que nunca dejaste de perseguir.',
-          'Hoy el mundo recibe a un nuevo profesional y nosotros celebramos el orgullo de haberte acompañado en cada paso de este camino.'
+          'Hoy el mundo recibe a un nuevo profesional y nosotros celebramos el orgullo de haberte acompañado.'
         ],
         highlights: [
-          { icon: '🎓', title: 'Cambias de etapa, no de familia', text: 'Sigues siendo parte esencial de la Católica del Norte.' },
-          { icon: '🌟', title: '¡Aún hay mucho por descubrir!', text: 'Gira la ruleta y conoce todos tus beneficios como graduado.' }
+          {
+            icon: '🎓',
+            title: 'Cambias de etapa, no de familia',
+            text: 'Sigue siendo parte de la Católica del Norte y disfruta de todos los beneficios que tenemos para ti.'
+          },
+          {
+            icon: '✨',
+            title: '¡Aún hay mucho por descubrir!',
+            text: 'Explora las 8 estaciones de esta ruleta para desbloquear tu Pasaporte de Graduado UCN.'
+          }
         ],
         links: [],
-        svg3D: `
+        photo: 'https://images.pexels.com/photos/7972743/pexels-photo-7972743.jpeg?auto=compress&cs=tinysrgb&w=900',
+        photoAlt: 'Graduados celebrando con sus birretes en alto',
+        threeModel: 'cap',
+        colorStart: '#1d4ed8',
+        colorEnd: '#0f224f',
+        accent: '#38bdf8',
+        svgIcon3d: `
           <svg viewBox="0 0 64 64" class="w-full h-full">
             <defs>
-              <linearGradient id="gCap1" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#1e3a8a"/>
+              <linearGradient id="icCapTop" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#1e3a8a"/>
               </linearGradient>
-              <linearGradient id="gGold1" x1="0" y1="0" x2="1" y2="1">
+              <linearGradient id="icCapGold" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#d97706"/>
               </linearGradient>
             </defs>
-            <ellipse cx="32" cy="54" rx="18" ry="5" fill="rgba(0,0,0,0.35)"/>
-            <path d="M16 32v10c0 5 7 9 16 9s16-4 16-9V32" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
-            <polygon points="32,12 58,25 32,38 6,25" fill="url(#gCap1)" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
-            <polygon points="32,12 58,25 32,31" fill="rgba(255,255,255,0.22)"/>
-            <path d="M51 28v15" stroke="url(#gGold1)" stroke-width="3" stroke-linecap="round"/>
-            <circle cx="51" cy="45" r="4" fill="url(#gGold1)"/>
-            <circle cx="32" cy="25" r="3.5" fill="url(#gGold1)"/>
-          </svg>
-        `
+            <polygon points="32,12 58,25 32,38 6,25" fill="url(#icCapTop)" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M16,31 L16,44 C16,49 23,53 32,53 C41,53 48,49 48,44 L48,31 L32,39 Z" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
+            <path d="M52,28 L52,45" stroke="url(#icCapGold)" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="52" cy="48" r="4" fill="url(#icCapGold)"/>
+            <circle cx="32" cy="24" r="3" fill="#fef08a"/>
+          </svg>`
       },
       {
         id: 'formacion',
         shortTitle: 'Sigue Formándote',
-        wheelLabel: 'POSGRADOS Y CURSOS',
+        wheelLabel: 'FORMACIÓN',
+        badge: 'Posgrados y Extensión',
         subtitle: 'Que este logro sea el comienzo de muchos más',
-        badge: 'Formación Continua',
-        colorA: '#6366f1',
-        colorB: '#3730a3',
-        accentHex: '#818cf8',
-        threeModel: 'books',
-        photo: 'https://images.pexels.com/photos/7777679/pexels-photo-7777679.jpeg?auto=compress&cs=tinysrgb&w=900',
-        photoAlt: 'Estudiantes universitarios potenciando su formación con portátiles',
         description: [
-          'Potencia tu perfil profesional con nuestra amplia oferta virtual de <strong>posgrados, diplomados, cursos y programas de formación continua</strong>.',
-          'Con la modalidad virtual de la UCN puedes seguir creciendo académicamente desde cualquier lugar del mundo.'
+          'Potencia tu perfil profesional con nuestra oferta de posgrados, diplomados, cursos y programas de formación continua.',
+          'Conoce nuestra oferta académica de educación superior y de extensión 100% pensada para tu crecimiento.'
         ],
         highlights: [
-          { icon: '📚', title: 'Educación Superior', text: 'Especializaciones, maestrías y nuevos programas virtuales.' },
-          { icon: '🚀', title: 'Extensión y Diplomados', text: 'Cursos cortos y formación continua actualizada.' }
+          {
+            icon: '📚',
+            title: 'Educación Superior Virtual',
+            text: 'Especializaciones, maestrías y nuevos pregrados con la calidad y flexibilidad UCN.'
+          },
+          {
+            icon: '🚀',
+            title: 'Extensión y Educación Continua',
+            text: 'Diplomados y cursos actualizados para potenciar tus competencias laborales.'
+          }
         ],
         links: [
-          { label: 'Oferta de Educación Superior', url: 'https://ucn.edu.co/programas-virtuales/', primary: true },
-          { label: 'Extensión y Educación Continua', url: 'https://ucn.edu.co/extension/educacion-continua/', primary: false }
+          {
+            label: 'Oferta de Educación Superior',
+            url: 'https://ucn.edu.co/programas-virtuales/',
+            primary: true
+          },
+          {
+            label: 'Oferta de Extensión y Educación Continua',
+            url: 'https://ucn.edu.co/extension/educacion-continua/',
+            primary: false
+          }
         ],
-        svg3D: `
+        photo: 'https://images.pexels.com/photos/7972515/pexels-photo-7972515.jpeg?auto=compress&cs=tinysrgb&w=900',
+        photoAlt: 'Graduada universitaria sosteniendo su diploma con orgullo',
+        threeModel: 'books',
+        colorStart: '#6d28d9',
+        colorEnd: '#3b0764',
+        accent: '#c084fc',
+        svgIcon3d: `
           <svg viewBox="0 0 64 64" class="w-full h-full">
             <defs>
-              <linearGradient id="gBk1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c4b5fd"/><stop offset="100%" stop-color="#4f46e5"/></linearGradient>
-              <linearGradient id="gBk2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#ea580c"/></linearGradient>
+              <linearGradient id="icBk1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#c084fc"/><stop offset="100%" stop-color="#6d28d9"/>
+              </linearGradient>
+              <linearGradient id="icBk2" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0284c7"/>
+              </linearGradient>
             </defs>
-            <rect x="12" y="34" width="40" height="14" rx="4" fill="url(#gBk1)" stroke="#fff" stroke-width="1.8"/>
-            <rect x="16" y="21" width="36" height="14" rx="4" fill="url(#gBk2)" stroke="#fff" stroke-width="1.8"/>
-            <rect x="10" y="10" width="38" height="12" rx="4" fill="#38bdf8" stroke="#fff" stroke-width="1.8"/>
-            <line x1="18" y1="16" x2="40" y2="16" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
-            <circle cx="48" cy="41" r="3" fill="#fef08a"/>
-          </svg>
-        `
+            <rect x="10" y="37" width="44" height="14" rx="4" fill="url(#icBk1)" stroke="#fff" stroke-width="1.8"/>
+            <rect x="13" y="23" width="40" height="13" rx="4" fill="url(#icBk2)" stroke="#fff" stroke-width="1.8"/>
+            <rect x="18" y="11" width="32" height="11" rx="5" fill="#f8fafc" stroke="#f5c542" stroke-width="2"/>
+            <rect x="31" y="9" width="6" height="15" rx="2" fill="#f5c542"/>
+          </svg>`
       },
       {
-        id: 'centro_virtual',
-        shortTitle: 'Centro Virtual del Graduado',
-        wheelLabel: 'CENTRO VIRTUAL',
-        subtitle: 'Ahora haces parte de nuestra comunidad de graduados UCN',
-        badge: 'Comunidad & Red',
-        colorA: '#06b6d4',
-        colorB: '#0e7490',
-        accentHex: '#22d3ee',
-        threeModel: 'globe',
-        photo: 'https://images.pexels.com/photos/6684534/pexels-photo-6684534.jpeg?auto=compress&cs=tinysrgb&w=900',
-        photoAlt: 'Grupo de graduados y profesionales conectados en comunidad',
+        id: 'centro-virtual',
+        shortTitle: 'Centro Virtual',
+        wheelLabel: 'COMUNIDAD',
+        badge: 'Comunidad UCN',
+        subtitle: 'Bienvenido/a al Centro Virtual del Graduado',
         description: [
-          'Descubre <strong>servicios, experiencias y espacios de encuentro</strong> diseñados especialmente para mantenerte conectado con tu alma mater.',
-          'Encuentra eventos, bienestar para graduados, networking y acompañamiento permanente en un solo espacio virtual.'
+          'Ahora haces parte de nuestra comunidad de graduados UCN.',
+          'Descubre servicios, experiencias y espacios de encuentro que te permitirán seguir conectado con tu alma mater.'
         ],
         highlights: [
-          { icon: '🌐', title: 'Red de Graduados', text: 'Conecta con colegas y profesionales UCN en todo el país.' },
-          { icon: '🤝', title: 'Espacios de Encuentro', text: 'Charlas, encuentros académicos y experiencias exclusivas.' }
+          {
+            icon: '🌐',
+            title: 'Red de Graduados',
+            text: 'Conéctate con egresados de todo el país y comparte experiencias profesionales.'
+          },
+          {
+            icon: '🤝',
+            title: 'Espacios de Encuentro',
+            text: 'Accede a eventos, acompañamiento, bienestar y servicios exclusivos para ti.'
+          }
         ],
         links: [
-          { label: 'Explorar Centro Virtual del Graduado', url: 'https://ucn.edu.co/centros-y-servicios/centros-virtuales/centro-virtual-del-graduado/', primary: true }
+          {
+            label: 'Explorar el Centro Virtual del Graduado',
+            url: 'https://ucn.edu.co/centros-y-servicios/centros-virtuales/centro-virtual-del-graduado/',
+            primary: true
+          }
         ],
-        svg3D: `
+        photo: 'https://images.pexels.com/photos/7972531/pexels-photo-7972531.jpeg?auto=compress&cs=tinysrgb&w=900',
+        photoAlt: 'Grupo de graduados compartiendo en comunidad',
+        threeModel: 'globe',
+        colorStart: '#0284c7',
+        colorEnd: '#0c4a6e',
+        accent: '#38bdf8',
+        svgIcon3d: `
           <svg viewBox="0 0 64 64" class="w-full h-full">
             <defs>
-              <radialGradient id="gGlb" cx="35%" cy="30%" r="65%">
-                <stop offset="0%" stop-color="#a5f3fc"/><stop offset="55%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#164e63"/>
+              <radialGradient id="icGlb" cx="35%" cy="30%" r="65%">
+                <stop offset="0%" stop-color="#bae6fd"/><stop offset="55%" stop-color="#0284c7"/><stop offset="100%" stop-color="#082f49"/>
               </radialGradient>
             </defs>
-            <circle cx="32" cy="32" r="20" fill="url(#gGlb)" stroke="#ffffff" stroke-width="2"/>
-            <ellipse cx="32" cy="32" rx="20" ry="8" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.8"/>
-            <ellipse cx="32" cy="32" rx="9" ry="20" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.8"/>
-            <circle cx="48" cy="18" r="5" fill="#f5c542" stroke="#fff" stroke-width="1.5"/>
-          </svg>
-        `
+            <circle cx="32" cy="32" r="20" fill="url(#icGlb)" stroke="#fff" stroke-width="2"/>
+            <ellipse cx="32" cy="32" rx="26" ry="9" transform="rotate(-22 32 32)" fill="none" stroke="#f5c542" stroke-width="2.5"/>
+            <circle cx="52" cy="24" r="4" fill="#fef08a"/>
+            <circle cx="12" cy="40" r="3.5" fill="#38bdf8"/>
+          </svg>`
       },
       {
         id: 'oportunidades',
         shortTitle: 'Oportunidades Laborales',
-        wheelLabel: 'BANCO DE EMPLEO',
-        subtitle: 'Impulsa tu desarrollo profesional',
-        badge: 'Talento UCN',
-        colorA: '#10b981',
-        colorB: '#047857',
-        accentHex: '#34d399',
-        threeModel: 'briefcase',
-        photo: 'https://images.pexels.com/photos/7988745/pexels-photo-7988745.jpeg?auto=compress&cs=tinysrgb&w=900',
-        photoAlt: 'Jóvenes profesionales trabajando con computadores en oficina moderna',
+        wheelLabel: 'EMPLEO',
+        badge: 'Desarrollo Profesional',
+        subtitle: 'Banco de Oportunidades Laborales UCN',
         description: [
-          'Impulsa tu desarrollo profesional con el <strong>Banco de Oportunidades Laborales UCN</strong>.',
-          'Explora vacantes actualizadas, postúlate en línea y conecta con organizaciones aliadas que valoran el talento y la ética de nuestros graduados.'
+          'Impulsa tu desarrollo profesional con el Banco de Oportunidades Laborales UCN.',
+          'Explora ofertas, postúlate y conecta con organizaciones que valoran el talento de nuestros graduados.'
         ],
         highlights: [
-          { icon: '💼', title: 'Vacantes Activas', text: 'Ofertas laborales verificadas para diferentes áreas del saber.' },
-          { icon: '📈', title: 'Proyección Profesional', text: 'Conecta directamente con empresas que buscan talento UCN.' }
+          {
+            icon: '💼',
+            title: 'Vacantes y Convocatorias',
+            text: 'Encuentra ofertas laborales acordes a tu título y proyección profesional.'
+          },
+          {
+            icon: '🌟',
+            title: 'Talento Valorado',
+            text: 'Empresas y aliados estratégicos buscan profesionales con sello Católica del Norte.'
+          }
         ],
         links: [
-          { label: 'Acceder al Banco de Oportunidades', url: 'https://banco.ucn.edu.co/portal', primary: true }
+          {
+            label: 'Acceder al Banco de Oportunidades',
+            url: 'https://banco.ucn.edu.co/portal',
+            primary: true
+          }
         ],
-        svg3D: `
+        photo: 'https://images.pexels.com/photos/3184418/pexels-photo-3184418.jpeg?auto=compress&cs=tinysrgb&w=900',
+        photoAlt: 'Profesionales trabajando en equipo impulsando su carrera',
+        threeModel: 'briefcase',
+        colorStart: '#059669',
+        colorEnd: '#064e3b',
+        accent: '#34d399',
+        svgIcon3d: `
           <svg viewBox="0 0 64 64" class="w-full h-full">
             <defs>
-              <linearGradient id="gBrf" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6ee7b7"/><stop offset="100%" stop-color="#047857"/></linearGradient>
+              <linearGradient id="icBrf" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#065f46"/>
+              </linearGradient>
             </defs>
-            <path d="M23 19v-4a4 4 0 014-4h10a4 4 0 014 4v4" fill="none" stroke="#fef08a" stroke-width="4" stroke-linecap="round"/>
-            <rect x="10" y="19" width="44" height="33" rx="7" fill="url(#gBrf)" stroke="#ffffff" stroke-width="2"/>
-            <path d="M10 31h44" stroke="#ffffff" stroke-width="2" opacity="0.7"/>
-            <rect x="27" y="27" width="10" height="8" rx="2" fill="#f5c542" stroke="#fff" stroke-width="1.5"/>
-          </svg>
-        `
+            <path d="M23,21 L23,15 C23,12 25,10 28,10 L36,10 C39,10 41,12 41,15 L41,21" fill="none" stroke="#f5c542" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="9" y="20" width="46" height="32" rx="6" fill="url(#icBrf)" stroke="#fff" stroke-width="2"/>
+            <path d="M9,33 L55,33" stroke="#a7f3d0" stroke-width="2"/>
+            <rect x="27" y="29" width="10" height="8" rx="2" fill="#f5c542" stroke="#fff" stroke-width="1.5"/>
+          </svg>`
       },
       {
-        id: 'cuerpos_colegiados',
+        id: 'colegiados',
         shortTitle: 'Cuerpos Colegiados',
-        wheelLabel: 'PARTICIPACIÓN',
-        subtitle: 'Eres parte activa de esta casa de formación',
+        wheelLabel: 'PARTICIPA',
         badge: 'Vida Institucional',
-        colorA: '#8b5cf6',
-        colorB: '#5b21b6',
-        accentHex: '#a78bfa',
-        threeModel: 'pillars',
-        photo: 'https://images.pexels.com/photos/8297443/pexels-photo-8297443.jpeg?auto=compress&cs=tinysrgb&w=900',
-        photoAlt: 'Profesionales dialogando y aportando ideas en un consejo institucional',
+        subtitle: 'Eres parte activa de esta casa de formación',
         description: [
-          'Sigue aportando desde tu nuevo rol como graduado en la vida y las decisiones estratégicas de nuestra institución.',
-          'Participa en las convocatorias oficiales para representar a la comunidad de graduados e integrar los cuerpos colegiados.'
+          'Sigue aportando desde tu nuevo rol en la vida institucional de la Católica del Norte.',
+          'Participa en las convocatorias para integrar los órganos de representación y decisión académica.'
         ],
         highlights: [
-          { icon: '🏛️', title: 'Consejo Académico', text: 'Aporta tu visión profesional al rumbo académico institucional.' },
-          { icon: '⚖️', title: 'Consejos de Facultad', text: 'Construye el futuro de los programas desde tu experiencia.' }
+          {
+            icon: '🏛️',
+            title: 'Consejo Académico',
+            text: 'Participa en la construcción y proyección académica de nuestra universidad.'
+          },
+          {
+            icon: '⚖️',
+            title: 'Consejos de Facultad',
+            text: 'Representa la voz de los graduados y fortalece el crecimiento de tu facultad.'
+          }
         ],
         links: [
-          { label: 'Conocer Cuerpos Colegiados UCN', url: 'https://ucn.edu.co/normatividad/cuerpos-colegiados/', primary: true }
+          {
+            label: 'Conocer más sobre Cuerpos Colegiados',
+            url: 'https://ucn.edu.co/normatividad/cuerpos-colegiados/',
+            primary: true
+          }
         ],
-        svg3D: `
+        photo: 'https://images.pexels.com/photos/7972506/pexels-photo-7972506.jpeg?auto=compress&cs=tinysrgb&w=900',
+        photoAlt: 'Graduados representando con liderazgo su alma mater',
+        threeModel: 'pillars',
+        colorStart: '#4f46e5',
+        colorEnd: '#1e1b4b',
+        accent: '#818cf8',
+        svgIcon3d: `
           <svg viewBox="0 0 64 64" class="w-full h-full">
             <defs>
-              <linearGradient id="gPil" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ddd6fe"/><stop offset="100%" stop-color="#6d28d9"/></linearGradient>
+              <linearGradient id="icPil" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#d97706"/>
+              </linearGradient>
             </defs>
-            <polygon points="32,8 56,22 8,22" fill="#f5c542" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
-            <rect x="14" y="25" width="7" height="23" rx="2" fill="url(#gPil)" stroke="#fff" stroke-width="1.5"/>
-            <rect x="28.5" y="25" width="7" height="23" rx="2" fill="url(#gPil)" stroke="#fff" stroke-width="1.5"/>
-            <rect x="43" y="25" width="7" height="23" rx="2" fill="url(#gPil)" stroke="#fff" stroke-width="1.5"/>
-            <rect x="8" y="48" width="48" height="7" rx="3" fill="#e2e8f0" stroke="#fff" stroke-width="1.5"/>
-          </svg>
-        `
+            <polygon points="32,8 56,22 8,22" fill="url(#icPil)" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+            <rect x="14" y="24" width="7" height="22" rx="2" fill="#e0e7ff"/>
+            <rect x="28.5" y="24" width="7" height="22" rx="2" fill="#e0e7ff"/>
+            <rect x="43" y="24" width="7" height="22" rx="2" fill="#e0e7ff"/>
+            <rect x="9" y="46" width="46" height="8" rx="3" fill="#818cf8" stroke="#fff" stroke-width="1.8"/>
+          </svg>`
       },
       {
         id: 'beneficios',
         shortTitle: 'Beneficios Exclusivos',
-        wheelLabel: '20% Y BONO $150K',
-        subtitle: 'Descuentos y recompensas pensadas para ti',
-        badge: 'Beneficios VIP',
-        colorA: '#f59e0b',
-        colorB: '#b45309',
-        accentHex: '#fbbf24',
+        wheelLabel: 'BENEFICIOS',
+        badge: 'Descuentos y Bonos',
+        subtitle: 'Beneficios exclusivos para ti',
+        description: [
+          'Disfruta de descuentos preferenciales en tu formación continua y recibe bonos por recomendar la Católica del Norte.'
+        ],
+        highlights: [
+          {
+            icon: '🏷️',
+            title: '20 % de descuento',
+            text: 'En la matrícula de pregrados y posgrados si decides continuar tu formación con nosotros.'
+          },
+          {
+            icon: '🎁',
+            title: 'Recomienda y gana $150.000',
+            text: 'Refiere la UCN a amigos, conocidos y familiares. Si se matriculan de manera efectiva, recibirás un bono de $150.000 por persona.'
+          }
+        ],
+        links: [
+          {
+            label: 'Conocer el 20% de descuento y financiación',
+            url: 'https://ucn.edu.co/somos-ucn/admisiones/beneficios-formas-de-pago-y-financiacion/',
+            primary: true
+          },
+          {
+            label: 'Programa Recomendando y Ganando',
+            url: 'https://ucn.edu.co/somos-ucn/admisiones/recomendando-y-ganando/',
+            primary: false
+          }
+        ],
+        photo: 'https://images.pexels.com/photos/7972540/pexels-photo-7972540.jpeg?auto=compress&cs=tinysrgb&w=900',
+        photoAlt: 'Graduada sonriendo celebrando sus beneficios exclusivos',
         threeModel: 'gift',
-        photo: 'https://images.pexels.com/photos/7972760/pexels-photo-7972760.jpeg?auto=compress&cs=tinysrgb&w=900',
-        photoAlt: 'Dos graduados sonriendo felices con sus togas y birretes',
-        description: [
-          'Por ser graduado de la Católica del Norte accedes a <strong>beneficios económicos exclusivos</strong> para seguir creciendo y compartir la experiencia UCN con quienes más quieres.'
-        ],
-        highlights: [
-          { icon: '🎁', title: '20% de Descuento', text: 'En la matrícula de pregrados y posgrados si continúas tu formación con nosotros.' },
-          { icon: '💰', title: 'Recomienda y Gana: $150.000', text: 'Refiere la UCN a amigos o familiares y recibe un bono de $150.000 por cada matrícula efectiva.' }
-        ],
-        links: [
-          { label: 'Ver Beneficio 20% de Descuento', url: 'https://ucn.edu.co/somos-ucn/admisiones/beneficios-formas-de-pago-y-financiacion/', primary: true },
-          { label: 'Programa Recomienda y Gana ($150.000)', url: 'https://ucn.edu.co/somos-ucn/admisiones/recomendando-y-ganando/', primary: false }
-        ],
-        svg3D: `
+        colorStart: '#d97706',
+        colorEnd: '#78350f',
+        accent: '#fde047',
+        svgIcon3d: `
           <svg viewBox="0 0 64 64" class="w-full h-full">
             <defs>
-              <linearGradient id="gGft" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#d97706"/></linearGradient>
+              <linearGradient id="icGft" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#d97706"/>
+              </linearGradient>
             </defs>
-            <rect x="12" y="26" width="40" height="28" rx="6" fill="url(#gGft)" stroke="#fff" stroke-width="2"/>
-            <rect x="9" y="19" width="46" height="10" rx="4" fill="#fbbf24" stroke="#fff" stroke-width="2"/>
-            <rect x="28" y="19" width="8" height="35" fill="#0ea5e9"/>
-            <path d="M32 19 C22 7 15 16 25 19 M32 19 C42 7 49 16 39 19" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
-          </svg>
-        `
+            <rect x="12" y="24" width="40" height="29" rx="5" fill="url(#icGft)" stroke="#fff" stroke-width="2"/>
+            <rect x="9" y="19" width="46" height="9" rx="3" fill="#fef08a" stroke="#fff" stroke-width="1.8"/>
+            <rect x="28" y="19" width="8" height="34" fill="#00c2ff"/>
+            <path d="M32,19 C22,7 16,15 24,19 M32,19 C42,7 48,15 40,19" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+          </svg>`
       },
       {
-        id: 'actualiza_datos',
+        id: 'actualizar-datos',
         shortTitle: 'Actualiza tus Datos',
-        wheelLabel: 'ACTUALIZA DATOS',
-        subtitle: 'Permítenos seguir siendo parte de tu historia',
+        wheelLabel: 'TUS DATOS',
         badge: 'Conexión Activa',
-        colorA: '#ec4899',
-        colorB: '#9d174d',
-        accentHex: '#f472b6',
-        threeModel: 'idcard',
-        photo: 'https://images.pexels.com/photos/8472804/pexels-photo-8472804.jpeg?auto=compress&cs=tinysrgb&w=900',
-        photoAlt: 'Graduada actualizando su información profesional desde su computador portátil',
+        subtitle: 'Permítenos seguir siendo parte de tu historia',
         description: [
-          'Queremos conocer tus logros, acompañar tu crecimiento profesional y compartir contigo nuevas oportunidades, becas y eventos.',
-          '<strong>Mantén tus datos actualizados</strong> en el SGA Campus y sigamos construyendo historia juntos.'
+          'Queremos conocer tus logros, acompañar tu crecimiento y compartir contigo nuevas oportunidades.',
+          'Mantén tus datos actualizados en SGA Campus y permítenos seguir siendo parte de tu historia.'
         ],
         highlights: [
-          { icon: '🔄', title: 'Datos al Día', text: 'Recibe invitaciones personalizadas y noticias de tu facultad.' },
-          { icon: '✨', title: 'Historias de Éxito', text: 'Comparte tus metas alcanzadas con toda la familia UCN.' }
+          {
+            icon: '🪪',
+            title: 'Perfil Actualizado',
+            text: 'Mantén al día tu correo, teléfono y logros para recibir invitaciones y ofertas.'
+          },
+          {
+            icon: '⚡',
+            title: 'Acceso Directo SGA',
+            text: 'Proceso rápido, seguro y 100% digital desde cualquier dispositivo.'
+          }
         ],
         links: [
-          { label: 'Actualizar mis Datos en SGA Campus', url: 'https://sga-cloud.casewaresa.com/ucn/sgacampus/', primary: true }
+          {
+            label: 'Actualizar mis datos en SGA Campus',
+            url: 'https://sga-cloud.casewaresa.com/ucn/sgacampus/',
+            primary: true
+          }
         ],
-        svg3D: `
+        photo: 'https://images.pexels.com/photos/7972551/pexels-photo-7972551.jpeg?auto=compress&cs=tinysrgb&w=900',
+        photoAlt: 'Graduado conectado digitalmente con su universidad',
+        threeModel: 'idcard',
+        colorStart: '#db2777',
+        colorEnd: '#831843',
+        accent: '#f472b6',
+        svgIcon3d: `
           <svg viewBox="0 0 64 64" class="w-full h-full">
             <defs>
-              <linearGradient id="gIdc" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f9a8d4"/><stop offset="100%" stop-color="#be185d"/></linearGradient>
+              <linearGradient id="icId" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f472b6"/><stop offset="100%" stop-color="#9d174d"/>
+              </linearGradient>
             </defs>
-            <rect x="8" y="15" width="48" height="34" rx="7" fill="url(#gIdc)" stroke="#fff" stroke-width="2"/>
+            <rect x="8" y="16" width="48" height="32" rx="6" fill="url(#icId)" stroke="#fff" stroke-width="2"/>
             <circle cx="22" cy="29" r="6" fill="#fff"/>
-            <path d="M14 42c1.5-4.5 14.5-4.5 16 0" fill="#fff"/>
-            <line x1="34" y1="26" x2="49" y2="26" stroke="#fef08a" stroke-width="3.5" stroke-linecap="round"/>
-            <line x1="34" y1="34" x2="46" y2="34" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
-          </svg>
-        `
+            <path d="M14,42 C14,37 30,37 30,42" fill="#fff"/>
+            <rect x="34" y="24" width="16" height="4" rx="2" fill="#fde047"/>
+            <rect x="34" y="32" width="12" height="3.5" rx="1.7" fill="#bae6fd"/>
+            <rect x="34" y="39" width="14" height="3.5" rx="1.7" fill="#bae6fd"/>
+          </svg>`
       },
       {
-        id: 'mensaje_rector',
+        id: 'mensaje-rector',
         shortTitle: 'Mensaje del Rector',
-        wheelLabel: 'MENSAJE RECTOR',
+        wheelLabel: 'RECTORÍA',
+        badge: 'Rectoría UCN',
         subtitle: 'Pbro. Eduin Alberto Salazar Giraldo',
-        badge: 'Palabra Institucional',
-        colorA: '#2563eb',
-        colorB: '#1e3a8a',
-        accentHex: '#60a5fa',
-        threeModel: 'compass',
-        photo: 'https://images.pexels.com/photos/11157977/pexels-photo-11157977.jpeg?auto=compress&cs=tinysrgb&w=900',
-        photoAlt: 'Graduada sosteniendo con orgullo su diploma universitario',
         description: [
-          '<span class="text-ucn-gold font-semibold text-base block mb-2">“Recuerda que la Católica del Norte siempre será tu casa.”</span>',
-          '“Hoy celebramos no solo tu logro académico, sino también la persona y el profesional que has llegado a ser. Que tus conocimientos, valores y vocación de servicio sean instrumentos para transformar vidas.”'
+          '“Hoy celebramos no solo tu logro académico, sino también la persona y el profesional que has llegado a ser.”',
+          '“Que tus conocimientos, valores y vocación de servicio sean instrumentos para transformar vidas. Recuerda que la Católica del Norte siempre será tu casa.”'
         ],
         highlights: [
-          { icon: '🧭', title: 'Pbro. Eduin Alberto Salazar Giraldo', text: 'Rector · Católica del Norte Fundación Universitaria.' },
-          { icon: '💙', title: 'Vocación de Servicio', text: 'Lleva el sello ético, humano y transformador de tu alma mater.' }
+          {
+            icon: '⭐',
+            title: 'Pbro. Eduin Alberto Salazar Giraldo',
+            text: 'Rector · Católica del Norte Fundación Universitaria.'
+          },
+          {
+            icon: '🏠',
+            title: 'Siempre será tu casa',
+            text: 'Lleva el propósito humano y transformador UCN a cada lugar donde sirvas.'
+          }
         ],
         links: [
-          { label: 'Visitar Portal del Graduado UCN', url: 'https://ucn.edu.co/centros-y-servicios/centros-virtuales/centro-virtual-del-graduado/', primary: true }
+          {
+            label: 'Ir al Centro Virtual del Graduado',
+            url: 'https://ucn.edu.co/centros-y-servicios/centros-virtuales/centro-virtual-del-graduado/',
+            primary: true
+          }
         ],
-        svg3D: `
+        photo: 'https://images.pexels.com/photos/7972735/pexels-photo-7972735.jpeg?auto=compress&cs=tinysrgb&w=900',
+        photoAlt: 'Ceremonia y orgullo de graduación universitaria',
+        threeModel: 'star',
+        colorStart: '#0f224f',
+        colorEnd: '#040a18',
+        accent: '#f5c542',
+        svgIcon3d: `
           <svg viewBox="0 0 64 64" class="w-full h-full">
             <defs>
-              <linearGradient id="gCmp" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="50%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#f5c542"/></linearGradient>
+              <linearGradient id="icStr" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffffff"/><stop offset="50%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#f5c542"/>
+              </linearGradient>
             </defs>
-            <circle cx="32" cy="32" r="24" fill="#0f224f" stroke="#38bdf8" stroke-width="2.5"/>
-            <path d="M32 8 L37 27 L56 32 L37 37 L32 56 L27 37 L8 32 L27 27 Z" fill="url(#gCmp)"/>
-            <circle cx="32" cy="32" r="4.5" fill="#071128" stroke="#f5c542" stroke-width="2"/>
-          </svg>
-        `
+            <circle cx="32" cy="32" r="22" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="90 25" stroke-linecap="round"/>
+            <path d="M32 6 L37 27 L58 32 L37 37 L32 58 L27 37 L6 32 L27 27 Z" fill="url(#icStr)" stroke="#fff" stroke-width="1.5"/>
+            <circle cx="32" cy="32" r="5" fill="#071128" stroke="#f5c542" stroke-width="2"/>
+          </svg>`
       }
     ];
 
-    /** Fotos adicionales de Pexels para la mini-galería comunitaria */
+    /** Mini-galería de inspiración con fotografías de graduados de Pexels */
     const COMMUNITY_GALLERY = [
       {
-        url: 'https://images.pexels.com/photos/7972743/pexels-photo-7972743.jpeg?auto=compress&cs=tinysrgb&w=600',
-        caption: '¡Celebrando la meta!',
+        url: 'https://images.pexels.com/photos/7972743/pexels-photo-7972743.jpeg?auto=compress&cs=tinysrgb&w=450',
+        caption: '¡Lo lograste!',
         stationIdx: 0
       },
       {
-        url: 'https://images.pexels.com/photos/7972760/pexels-photo-7972760.jpeg?auto=compress&cs=tinysrgb&w=600',
-        caption: 'Orgullo Graduado',
+        url: 'https://images.pexels.com/photos/7972515/pexels-photo-7972515.jpeg?auto=compress&cs=tinysrgb&w=450',
+        caption: 'Sigue creciendo',
+        stationIdx: 1
+      },
+      {
+        url: 'https://images.pexels.com/photos/7972531/pexels-photo-7972531.jpeg?auto=compress&cs=tinysrgb&w=450',
+        caption: 'Familia UCN',
+        stationIdx: 2
+      },
+      {
+        url: 'https://images.pexels.com/photos/7972540/pexels-photo-7972540.jpeg?auto=compress&cs=tinysrgb&w=450',
+        caption: 'Beneficios VIP',
         stationIdx: 5
-      },
-      {
-        url: 'https://images.pexels.com/photos/11157971/pexels-photo-11157971.jpeg?auto=compress&cs=tinysrgb&w=600',
-        caption: 'Sueños cumplidos',
-        stationIdx: 7
-      },
-      {
-        url: 'https://images.pexels.com/photos/7495405/pexels-photo-7495405.jpeg?auto=compress&cs=tinysrgb&w=600',
-        caption: 'Talento en acción',
-        stationIdx: 3
       }
     ];
-
-    /**
-     * =========================================================================
-     * ESTADO GLOBAL DE LA APLICACIÓN
-     * =========================================================================
-     */
-    const state = {
-      currentAngle: 0,           // Ángulo actual de la ruleta en radianes
-      angularVelocity: 0,        // Velocidad angular actual (rad/frame)
-      isSpinning: false,
-      activeIndex: 0,
-      discovered: new Set([0]),  // Empieza explorando la bienvenida (estación 0)
-      soundEnabled: true,
-      audioReady: false,
-      lastTickSlice: -1,
-      pointerDeflection: 0,
-      ledPhase: 0,
-      isDraggingWheel: false,
-      dragLastAngle: 0,
-      dragVelocity: 0,
-      passportCompletedShown: false
-    };
 
     const SLICE_COUNT = STATIONS.length;
     const SLICE_ARC = (Math.PI * 2) / SLICE_COUNT;
 
+    /** Estado global de la aplicación */
+    const state = {
+      currentAngle: -Math.PI / 2 - SLICE_ARC / 2,
+      angularVelocity: 0,
+      isSpinning: false,
+      activeIndex: 0,
+      discovered: new Set([0]),
+      passportCompletedShown: false,
+      soundEnabled: true,
+      lastTickSlice: 0,
+      pointerDeflection: 0,
+      ledPhase: 0,
+      isDraggingWheel: false,
+      dragLastAngle: 0,
+      dragVelocity: 0
+    };
+
+    /** Referencias del escenario de la ruleta */
+    const wheelStage = document.getElementById('wheelStage');
+    const wheelCanvas = document.getElementById('wheelCanvas');
+    const wheelCtx = wheelCanvas.getContext('2d');
+    const wheelIconsOverlay = document.getElementById('wheelIconsOverlay');
+    const wheelPointer = document.getElementById('wheelPointer');
+
     /**
      * =========================================================================
-     * MOTOR DE AUDIO SINTETIZADO CON TONE.JS
+     * MOTOR DE AUDIO SINTETIZADO CON TONE.JS (SIN ARCHIVOS EXTERNOS)
      * =========================================================================
      */
     let tickSynth = null;
-    let chimeSynth = null;
+    let celebrateSynth = null;
 
     async function ensureAudio() {
-      if (!state.soundEnabled) return;
+      if (!state.soundEnabled || typeof Tone === 'undefined') return;
       try {
-        if (typeof Tone === 'undefined') return;
-        if (!state.audioReady) {
+        if (Tone.context.state !== 'running') {
           await Tone.start();
+        }
+        if (!tickSynth) {
           tickSynth = new Tone.MembraneSynth({
             pitchDecay: 0.015,
             octaves: 3,
-            envelope: { attack: 0.001, decay: 0.05, sustain: 0 }
+            envelope: { attack: 0.002, decay: 0.06, sustain: 0, release: 0.04 }
           }).toDestination();
           tickSynth.volume.value = -14;
-
-          chimeSynth = new Tone.PolySynth(Tone.Synth, {
+        }
+        if (!celebrateSynth) {
+          celebrateSynth = new Tone.PolySynth(Tone.Synth, {
             oscillator: { type: 'triangle' },
-            envelope: { attack: 0.02, decay: 0.35, sustain: 0.12, release: 0.8 }
+            envelope: { attack: 0.02, decay: 0.25, sustain: 0.15, release: 0.6 }
           }).toDestination();
-          chimeSynth.volume.value = -10;
-          state.audioReady = true;
+          celebrateSynth.volume.value = -10;
         }
       } catch (err) {
         console.warn('Audio no disponible:', err);
@@ -1100,155 +2662,151 @@
     }
 
     function playTickSound() {
-      if (!state.soundEnabled || !state.audioReady || !tickSynth) return;
+      if (!state.soundEnabled || !tickSynth) return;
       try {
-        tickSynth.triggerAttackRelease('C5', '32n');
-      } catch (e) {}
+        tickSynth.triggerAttackRelease('G5', '32n');
+      } catch (err) {
+        // Ignorar errores de timing rápido en clics consecutivos
+      }
     }
 
-    function playCelebrateSound(isGrandFinale = false) {
-      if (!state.soundEnabled || !state.audioReady || !chimeSynth) return;
+    function playCelebrateSound(isGrand = false) {
+      if (!state.soundEnabled || !celebrateSynth) return;
       try {
         const now = Tone.now();
-        if (isGrandFinale) {
-          chimeSynth.triggerAttackRelease(['C5', 'E5', 'G5'], '8n', now);
-          chimeSynth.triggerAttackRelease(['D5', 'F#5', 'A5'], '8n', now + 0.14);
-          chimeSynth.triggerAttackRelease(['E5', 'G#5', 'B5', 'E6'], '2n', now + 0.28);
+        if (isGrand) {
+          celebrateSynth.triggerAttackRelease(['C5', 'E5', 'G5'], '8n', now);
+          celebrateSynth.triggerAttackRelease(['D5', 'F#5', 'A5'], '8n', now + 0.15);
+          celebrateSynth.triggerAttackRelease(['G5', 'B5', 'D6'], '4n', now + 0.32);
         } else {
-          chimeSynth.triggerAttackRelease(['C5', 'E5', 'G5', 'B5'], '4n', now);
+          celebrateSynth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '8n', now);
         }
-      } catch (e) {}
-    }
-
-    /**
-     * =========================================================================
-     * NOTIFICACIONES TOAST (SIN USAR ALERT NI CONFIRM)
-     * =========================================================================
-     */
-    function showToast(message, icon = '✨') {
-      const container = document.getElementById('toastContainer');
-      const el = document.createElement('div');
-      el.className = 'pointer-events-auto glass-panel px-4 py-3 rounded-2xl border border-ucn-cyan/40 text-xs sm:text-sm font-semibold text-white flex items-center gap-2.5 shadow-2xl reveal-card';
-      el.innerHTML = `<span class="text-base">${icon}</span><span>${message}</span>`;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(10px)';
-        el.style.transition = 'all 0.3s ease';
-        setTimeout(() => el.remove(), 320);
-      }, 3000);
-    }
-
-    /** Copiar al portapapeles de forma segura en iframes */
-    function copyToClipboard(text) {
-      try {
-        const textarea = document.createElement('textarea');
-        textarea.value = text;
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.focus();
-        textarea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textarea);
-        showToast('Enlace copiado al portapapeles', '📋');
-      } catch (e) {
-        showToast('No se pudo copiar automáticamente', '⚠️');
+      } catch (err) {
+        console.warn('Error reproduciendo sonido:', err);
       }
     }
 
     /**
      * =========================================================================
-     * RENDERIZADOR DE LA RULETA (CANVAS HIGH-DPI + CAPA DE ÍCONOS 3D SVG)
+     * NOTIFICACIONES TOAST Y COPIADO AL PORTAPAPELES (SIN ALERT)
      * =========================================================================
      */
-    const wheelCanvas = document.getElementById('wheelCanvas');
-    const wheelCtx = wheelCanvas.getContext('2d');
-    const wheelIconsOverlay = document.getElementById('wheelIconsOverlay');
-    const wheelPointer = document.getElementById('wheelPointer');
-    const wheelStage = document.getElementById('wheelStage');
+    function showToast(message, icon = '✨') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
 
-    function buildWheelIconsOverlay() {
-      wheelIconsOverlay.innerHTML = '';
-      STATIONS.forEach((station, idx) => {
-        // Ángulo medio de la porción en coordenadas estándar (0 rad = 3 en punto)
-        const midAngle = idx * SLICE_ARC + SLICE_ARC / 2;
-        const radiusPct = 31.5; // % desde el centro
-        const x = 50 + Math.cos(midAngle) * radiusPct;
-        const y = 50 + Math.sin(midAngle) * radiusPct;
+      const toast = document.createElement('div');
+      toast.className = 'glass-panel toast-item reveal-card';
+      toast.innerHTML = `<span class="toast-icon">${icon}</span><span>${message}</span>`;
+      container.appendChild(toast);
 
-        const badge = document.createElement('div');
-        badge.className = 'slice-3d-badge';
-        badge.style.left = `${x}%`;
-        badge.style.top = `${y}%`;
-        // Rotamos ligeramente el ícono para que apunte radialmente hacia afuera
-        const deg = (midAngle * 180) / Math.PI + 90;
-        badge.style.transform = `rotate(${deg}deg)`;
-        badge.innerHTML = station.svg3D;
-        wheelIconsOverlay.appendChild(badge);
-      });
+      setTimeout(() => {
+        toast.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 360);
+      }, 3000);
+    }
+
+    function copyToClipboard(text) {
+      if (!text) return;
+      try {
+        const tempInput = document.createElement('textarea');
+        tempInput.value = text;
+        tempInput.setAttribute('readonly', '');
+        tempInput.style.position = 'fixed';
+        tempInput.style.opacity = '0';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        showToast('Enlace copiado al portapapeles', '📋');
+      } catch (err) {
+        showToast('No se pudo copiar automáticamente', 'ℹ️');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * RENDERIZADO DE LA RULETA (CANVAS DE ALTA RESOLUCIÓN + CAPA DE ÍCONOS 3D)
+     * =========================================================================
+     */
+    function getSliceIndexAtPointer(angle) {
+      const pointerAngle = -Math.PI / 2;
+      let normalized = (pointerAngle - angle) % (Math.PI * 2);
+      if (normalized < 0) normalized += Math.PI * 2;
+      return Math.floor(normalized / SLICE_ARC) % SLICE_COUNT;
     }
 
     function resizeWheelCanvas() {
-      const rect = wheelStage.getBoundingClientRect();
+      const size = wheelStage.clientWidth || 360;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const size = Math.max(240, Math.floor(rect.width));
-      wheelCanvas.width = size * dpr;
-      wheelCanvas.height = size * dpr;
+      wheelCanvas.width = Math.round(size * dpr);
+      wheelCanvas.height = Math.round(size * dpr);
       wheelCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       drawWheel();
     }
 
-    /** Calcula qué índice está bajo el puntero superior (-PI/2) */
-    function getSliceIndexAtPointer(angle) {
-      const pointerAngle = -Math.PI / 2;
-      let relative = (pointerAngle - angle) % (Math.PI * 2);
-      if (relative < 0) relative += Math.PI * 2;
-      return Math.floor(relative / SLICE_ARC) % SLICE_COUNT;
+    /** Construye los 8 íconos 3D SVG posicionados sobre cada porción de la ruleta */
+    function buildWheelIconsOverlay() {
+      wheelIconsOverlay.innerHTML = '';
+      STATIONS.forEach((station, idx) => {
+        const midAngle = idx * SLICE_ARC + SLICE_ARC / 2;
+        const radiusPct = 33.5;
+        const xPct = 50 + Math.cos(midAngle) * radiusPct;
+        const yPct = 50 + Math.sin(midAngle) * radiusPct;
+        const rotDeg = ((midAngle + Math.PI / 2) * 180) / Math.PI;
+
+        const badge = document.createElement('div');
+        badge.className = 'slice-3d-badge';
+        badge.style.left = `${xPct}%`;
+        badge.style.top = `${yPct}%`;
+        badge.style.transform = `rotate(${rotDeg}deg)`;
+        badge.innerHTML = station.svgIcon3d;
+        wheelIconsOverlay.appendChild(badge);
+      });
     }
 
+    /** Dibuja el aro metálico, LEDs dinámicos, 8 porciones con degradado y etiquetas */
     function drawWheel() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const size = wheelCanvas.width / dpr;
+      const size = wheelStage.clientWidth || 360;
       const cx = size / 2;
       const cy = size / 2;
-      const outerR = size * 0.485;
-      const wheelR = size * 0.435;
+      const outerRadius = size * 0.485;
+      const wheelRadius = size * 0.435;
 
       wheelCtx.clearRect(0, 0, size, size);
 
-      // 1. Aro exterior metálico 3D con brillo institucional
-      const rimGrad = wheelCtx.createLinearGradient(0, 0, size, size);
-      rimGrad.addColorStop(0, '#1e3a8a');
-      rimGrad.addColorStop(0.35, '#0f224f');
-      rimGrad.addColorStop(0.65, '#38bdf8');
-      rimGrad.addColorStop(1, '#071128');
+      // 1. Aro exterior metálico oscuro con bisel dorado
+      const bezelGrad = wheelCtx.createLinearGradient(0, 0, size, size);
+      bezelGrad.addColorStop(0, '#1e3a8a');
+      bezelGrad.addColorStop(0.5, '#071128');
+      bezelGrad.addColorStop(1, '#1e3a8a');
 
-      wheelCtx.save();
       wheelCtx.beginPath();
-      wheelCtx.arc(cx, cy, outerR, 0, Math.PI * 2);
-      wheelCtx.fillStyle = rimGrad;
+      wheelCtx.arc(cx, cy, outerRadius, 0, Math.PI * 2);
+      wheelCtx.fillStyle = bezelGrad;
       wheelCtx.fill();
-      wheelCtx.lineWidth = 3;
+      wheelCtx.lineWidth = Math.max(2.5, size * 0.009);
       wheelCtx.strokeStyle = 'rgba(245, 197, 66, 0.85)';
       wheelCtx.stroke();
-      wheelCtx.restore();
 
-      // 2. 24 Luces LED doradas/cian animadas alrededor del bisel
+      // 2. Luces LED animadas alrededor del bisel exterior
       const ledCount = 24;
+      const ledRingR = (outerRadius + wheelRadius) / 2;
       for (let i = 0; i < ledCount; i++) {
         const a = (i / ledCount) * Math.PI * 2;
-        const lx = cx + Math.cos(a) * ((outerR + wheelR) / 2);
-        const ly = cy + Math.sin(a) * ((outerR + wheelR) / 2);
-        const isLit = (i + Math.floor(state.ledPhase)) % 2 === 0;
+        const lx = cx + Math.cos(a) * ledRingR;
+        const ly = cy + Math.sin(a) * ledRingR;
+        const wave = Math.sin(state.ledPhase + i * 0.85);
+        const isGold = i % 2 === 0;
 
         wheelCtx.beginPath();
-        wheelCtx.arc(lx, ly, size * 0.011, 0, Math.PI * 2);
-        wheelCtx.fillStyle = isLit ? '#fde047' : '#38bdf8';
-        wheelCtx.shadowColor = isLit ? '#fde047' : '#38bdf8';
-        wheelCtx.shadowBlur = isLit ? 10 : 4;
+        wheelCtx.arc(lx, ly, Math.max(2.5, size * 0.009), 0, Math.PI * 2);
+        wheelCtx.fillStyle = isGold
+          ? wave > 0 ? '#fef08a' : '#b45309'
+          : wave > 0 ? '#38bdf8' : '#0369a1';
         wheelCtx.fill();
-        wheelCtx.shadowBlur = 0;
       }
 
       // 3. Porciones rotatorias de la ruleta
@@ -1256,94 +2814,110 @@
       wheelCtx.translate(cx, cy);
       wheelCtx.rotate(state.currentAngle);
 
-      const currentPointerSlice = getSliceIndexAtPointer(state.currentAngle);
-
       STATIONS.forEach((station, idx) => {
         const startA = idx * SLICE_ARC;
         const endA = startA + SLICE_ARC;
         const midA = startA + SLICE_ARC / 2;
-        const isHighlighted = !state.isSpinning && idx === state.activeIndex;
+        const isActive = !state.isSpinning && idx === state.activeIndex;
 
-        // Gradiente radial 3D para cada gajo
-        const grad = wheelCtx.createRadialGradient(0, 0, wheelR * 0.15, 0, 0, wheelR);
-        grad.addColorStop(0, station.colorB);
-        grad.addColorStop(0.62, station.colorA);
-        grad.addColorStop(1, station.colorB);
+        // Degradado radial por estación
+        const sliceGrad = wheelCtx.createRadialGradient(0, 0, wheelRadius * 0.14, 0, 0, wheelRadius);
+        sliceGrad.addColorStop(0, station.colorEnd);
+        sliceGrad.addColorStop(0.75, station.colorStart);
+        sliceGrad.addColorStop(1, station.colorEnd);
 
         wheelCtx.beginPath();
         wheelCtx.moveTo(0, 0);
-        wheelCtx.arc(0, 0, wheelR, startA, endA);
+        wheelCtx.arc(0, 0, wheelRadius, startA, endA);
         wheelCtx.closePath();
-        wheelCtx.fillStyle = grad;
+        wheelCtx.fillStyle = sliceGrad;
         wheelCtx.fill();
 
-        // Resplandor sutil en el gajo seleccionado
-        if (isHighlighted || (state.isSpinning && idx === currentPointerSlice)) {
-          wheelCtx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+        // Resplandor sutil en la estación seleccionada
+        if (isActive) {
+          wheelCtx.fillStyle = 'rgba(255, 255, 255, 0.14)';
           wheelCtx.fill();
         }
 
-        // Borde dorado divisor
-        wheelCtx.lineWidth = 2;
-        wheelCtx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+        // Borde divisorio brillante entre gajos
+        wheelCtx.lineWidth = isActive ? 3 : 1.5;
+        wheelCtx.strokeStyle = isActive ? '#fde047' : 'rgba(255, 255, 255, 0.28)';
         wheelCtx.stroke();
 
-        // Texto curvo / radial en el borde exterior del gajo
+        // Etiqueta de texto cerca del borde exterior del gajo
         wheelCtx.save();
-        wheelCtx.rotate(midA);
-        wheelCtx.textAlign = 'center';
-        wheelCtx.textBaseline = 'middle';
-        const fontSize = Math.max(9.5, Math.min(13, size * 0.024));
+        wheelCtx.rotate(midA + Math.PI / 2);
+        const fontSize = Math.max(8.5, Math.min(12.5, size * 0.025));
         wheelCtx.font = `800 ${fontSize}px Outfit, sans-serif`;
         wheelCtx.fillStyle = '#ffffff';
-        wheelCtx.shadowColor = 'rgba(0,0,0,0.65)';
+        wheelCtx.textAlign = 'center';
+        wheelCtx.textBaseline = 'middle';
+        wheelCtx.shadowColor = 'rgba(0, 0, 0, 0.75)';
         wheelCtx.shadowBlur = 4;
+        wheelCtx.fillText(station.wheelLabel, 0, -wheelRadius * 0.87);
 
-        // Colocamos el título girado tangencialmente cerca del borde externo
-        wheelCtx.translate(wheelR * 0.855, 0);
-        wheelCtx.rotate(Math.PI / 2);
-        wheelCtx.fillText(station.wheelLabel, 0, 0);
-        wheelCtx.restore();
-
-        // Pequeño indicador de "explorado" en el borde interior
+        // Marca de estación descubierta (puntito dorado)
         if (state.discovered.has(idx)) {
-          wheelCtx.save();
-          wheelCtx.rotate(midA);
           wheelCtx.beginPath();
-          wheelCtx.arc(wheelR * 0.36, 0, size * 0.011, 0, Math.PI * 2);
+          wheelCtx.arc(0, -wheelRadius * 0.44, Math.max(2.6, size * 0.0075), 0, Math.PI * 2);
           wheelCtx.fillStyle = '#fde047';
           wheelCtx.fill();
-          wheelCtx.restore();
         }
+        wheelCtx.restore();
       });
 
-      // Clavijas doradas metálicas entre porciones
+      // 4. Pines metálicos en las uniones de cada porción
       for (let i = 0; i < SLICE_COUNT; i++) {
         const a = i * SLICE_ARC;
-        const px = Math.cos(a) * (wheelR - 5);
-        const py = Math.sin(a) * (wheelR - 5);
+        const px = Math.cos(a) * (wheelRadius - 4);
+        const py = Math.sin(a) * (wheelRadius - 4);
         wheelCtx.beginPath();
-        wheelCtx.arc(px, py, size * 0.013, 0, Math.PI * 2);
+        wheelCtx.arc(px, py, Math.max(3, size * 0.01), 0, Math.PI * 2);
         wheelCtx.fillStyle = '#fef08a';
-        wheelCtx.strokeStyle = '#92400e';
-        wheelCtx.lineWidth = 1.5;
         wheelCtx.fill();
+        wheelCtx.strokeStyle = '#78350f';
+        wheelCtx.lineWidth = 1.5;
         wheelCtx.stroke();
       }
 
-      // Brillo especular superior en cristal
-      const glossGrad = wheelCtx.createLinearGradient(0, -wheelR, 0, wheelR * 0.3);
-      glossGrad.addColorStop(0, 'rgba(255,255,255,0.18)');
-      glossGrad.addColorStop(1, 'rgba(255,255,255,0)');
-      wheelCtx.beginPath();
-      wheelCtx.arc(0, 0, wheelR, 0, Math.PI * 2);
-      wheelCtx.fillStyle = glossGrad;
-      wheelCtx.fill();
-
       wheelCtx.restore();
 
-      // Sincronizar la rotación exacta de la capa de íconos 3D SVG
+      // 5. Sincronizar la rotación de la capa de íconos 3D SVG
       wheelIconsOverlay.style.transform = `rotate(${state.currentAngle}rad)`;
+    }
+
+    /**
+     * =========================================================================
+     * DESPLAZAMIENTO INTELIGENTE PARA MÓVIL / TABLET (BAJAR AL CONTENIDO)
+     * =========================================================================
+     */
+    function isStackedLayout() {
+      return window.innerWidth < 1024;
+    }
+
+    /** Desplaza suavemente hacia la tarjeta de contenido y aplica un destello visual */
+    function scrollToDetailCard(force = false) {
+      const card = document.getElementById('detailCard');
+      if (!card) return;
+
+      const rect = card.getBoundingClientRect();
+      const isOutOfView = rect.top > window.innerHeight * 0.55 || rect.bottom < 120;
+
+      if (force || isStackedLayout() || isOutOfView) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        card.classList.add('card-focus-pulse');
+        setTimeout(() => card.classList.remove('card-focus-pulse'), 1400);
+      }
+    }
+
+    /** En móvil/tablet sube suavemente hacia la ruleta si el usuario gira desde abajo */
+    function scrollToWheelIfHidden() {
+      const wheelSec = document.getElementById('wheelSection');
+      if (!wheelSec) return;
+      const rect = wheelSec.getBoundingClientRect();
+      if (rect.top < -80 || rect.bottom < window.innerHeight * 0.45) {
+        wheelSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
 
     /**
@@ -1354,6 +2928,9 @@
     async function spinWheel(targetStationIndex = null) {
       if (state.isSpinning) return;
       await ensureAudio();
+
+      // Si el usuario activa el giro desde la tarjeta inferior en celular, mostrar la ruleta girando
+      scrollToWheelIfHidden();
 
       state.isSpinning = true;
       updateSpinButtonsUI(true);
@@ -1387,8 +2964,8 @@
       hubBtn.disabled = spinning;
       statusBadge.textContent = spinning ? 'Girando...' : '¡Estación descubierta!';
       statusBadge.className = spinning
-        ? 'px-2.5 py-0.5 rounded-full bg-ucn-cyan/25 text-ucn-cyan font-bold animate-pulse'
-        : 'px-2.5 py-0.5 rounded-full bg-ucn-gold/20 text-ucn-gold font-bold';
+        ? 'spin-status-badge is-spinning'
+        : 'spin-status-badge is-landed';
     }
 
     function onWheelStopped() {
@@ -1403,6 +2980,11 @@
       // Lanzar confeti de celebración
       burstConfetti(wasNew ? 65 : 35);
 
+      // En celular/tablet (o si la tarjeta quedó abajo), bajar suavemente para ver el contenido descubierto
+      setTimeout(() => {
+        scrollToDetailCard();
+      }, 480);
+
       if (state.discovered.size === SLICE_COUNT && !state.passportCompletedShown) {
         state.passportCompletedShown = true;
         playCelebrateSound(true);
@@ -1410,7 +2992,7 @@
           burstConfetti(140);
           openPassportModal();
           showToast('¡Felicidades! Completaste las 8 estaciones del Pasaporte UCN', '🏆');
-        }, 700);
+        }, 1250);
       } else {
         playCelebrateSound(false);
         if (wasNew) {
@@ -1784,13 +3366,13 @@
       document.getElementById('detailHighlights').innerHTML = station.highlights
         .map(
           (h) => `
-          <div class="glass-card-light rounded-2xl p-3.5 flex items-start gap-3">
-            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-xl shrink-0">
+          <div class="glass-card-light highlight-card">
+            <div class="highlight-icon">
               ${h.icon}
             </div>
             <div>
-              <h4 class="font-display font-bold text-sm text-white leading-snug">${h.title}</h4>
-              <p class="text-xs text-slate-300 mt-0.5 leading-relaxed">${h.text}</p>
+              <h4 class="highlight-title">${h.title}</h4>
+              <p class="highlight-text">${h.text}</p>
             </div>
           </div>
         `
@@ -1804,7 +3386,7 @@
           <button
             type="button"
             onclick="spinWheel()"
-            class="btn-3d-cyan w-full py-3 px-4 rounded-2xl font-display font-bold text-sm flex items-center justify-center gap-2 cursor-pointer"
+            class="btn-3d-cyan action-spin-cta"
           >
             <span>🎡</span>
             <span>¡Girar y descubrir mi primer beneficio UCN!</span>
@@ -1814,20 +3396,20 @@
         actionsEl.innerHTML = station.links
           .map(
             (lnk) => `
-            <div class="flex items-stretch gap-2">
+            <div class="action-row">
               <a
                 href="${lnk.url}"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="${lnk.primary ? 'btn-3d-cyan' : 'bg-white/10 hover:bg-white/20 border border-white/20 text-white'} flex-1 py-3 px-4 rounded-2xl font-display font-bold text-xs sm:text-sm flex items-center justify-between gap-2 transition"
+                class="${lnk.primary ? 'btn-3d-cyan' : 'action-link-secondary'} action-link"
               >
                 <span>${lnk.label}</span>
-                <span class="text-base leading-none">↗</span>
+                <span class="action-arrow">↗</span>
               </a>
               <button
                 type="button"
                 onclick="openQrModal('${lnk.label.replace(/'/g, "\\'")}', '${lnk.url}')"
-                class="px-3.5 py-2.5 rounded-2xl bg-ucn-gold/20 hover:bg-ucn-gold/30 border border-ucn-gold/45 text-ucn-gold font-display font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shrink-0"
+                class="btn-qr"
                 title="Mostrar código QR para escanear"
               >
                 <span>📱</span>
@@ -1858,24 +3440,17 @@
       container.innerHTML = STATIONS.map((s, idx) => {
         const isActive = idx === state.activeIndex;
         const isDone = state.discovered.has(idx);
+        const pillState = isActive ? 'is-active' : isDone ? 'is-done' : '';
         return `
           <button
             type="button"
-            onclick="selectStation(${idx}, false)"
-            class="px-2.5 py-2 rounded-xl text-left transition flex items-center gap-2 border cursor-pointer ${
-              isActive
-                ? 'bg-ucn-cyan/25 border-ucn-cyan text-white shadow-lg shadow-ucn-cyan/20 scale-[1.02]'
-                : isDone
-                ? 'bg-white/10 border-white/15 text-slate-100 hover:bg-white/15'
-                : 'bg-white/[0.04] border-white/10 text-slate-400 hover:bg-white/10 hover:text-white'
-            }"
+            onclick="selectStation(${idx}, false); scrollToDetailCard();"
+            class="station-pill ${pillState}"
           >
-            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black shrink-0 ${
-              isDone ? 'bg-ucn-gold text-ucn-deep' : 'bg-white/10 text-slate-300'
-            }">
+            <span class="station-pill-num ${isDone ? 'is-done' : ''}">
               ${isDone ? '✓' : idx + 1}
             </span>
-            <span class="text-[11px] font-bold truncate">${s.shortTitle}</span>
+            <span class="station-pill-label">${s.shortTitle}</span>
           </button>
         `;
       }).join('');
@@ -1893,18 +3468,18 @@
         (item) => `
         <button
           type="button"
-          onclick="selectStation(${item.stationIdx}, false)"
-          class="group relative aspect-[4/3] rounded-2xl overflow-hidden border border-white/15 hover:border-ucn-gold transition cursor-pointer"
+          onclick="selectStation(${item.stationIdx}, false); scrollToDetailCard(true);"
+          class="gallery-item"
           title="${item.caption}"
         >
           <img
             src="${item.url}"
             alt="${item.caption}"
-            class="w-full h-full object-cover group-hover:scale-110 transition duration-500"
+            class="gallery-img"
             onerror="this.onerror=null;this.src='https://placehold.co/400x300/0f224f/f5c542?text=UCN';"
           />
-          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-2">
-            <span class="text-[10px] font-bold text-white leading-tight text-left">${item.caption}</span>
+          <div class="gallery-overlay">
+            <span class="gallery-caption">${item.caption}</span>
           </div>
         </button>
       `
@@ -1938,10 +3513,10 @@
             correctLevel: QRCode.CorrectLevel.H
           });
         } else {
-          qrBox.innerHTML = `<div class="text-ucn-navy text-xs font-bold p-4">Usa el botón "Abrir enlace" para acceder directamente.</div>`;
+          qrBox.innerHTML = `<div class="qr-fallback-text">Usa el botón "Abrir enlace" para acceder directamente.</div>`;
         }
       } catch (e) {
-        qrBox.innerHTML = `<div class="text-ucn-navy text-xs font-bold p-4">Enlace listo para abrir.</div>`;
+        qrBox.innerHTML = `<div class="qr-fallback-text">Enlace listo para abrir.</div>`;
       }
 
       const modal = document.getElementById('qrModal');
@@ -1972,15 +3547,11 @@
         return `
           <button
             type="button"
-            onclick="closePassportModal(); selectStation(${idx}, false);"
-            class="p-2.5 rounded-xl border flex items-center gap-2 transition cursor-pointer ${
-              done
-                ? 'bg-emerald-500/15 border-emerald-400/40 text-white'
-                : 'bg-white/5 border-white/10 text-slate-400 hover:bg-white/10'
-            }"
+            onclick="closePassportModal(); selectStation(${idx}, false); scrollToDetailCard();"
+            class="passport-item ${done ? 'is-done' : ''}"
           >
-            <span class="text-sm">${done ? '✅' : '🔒'}</span>
-            <span class="text-xs font-bold truncate">${s.shortTitle}</span>
+            <span>${done ? '✅' : '🔒'}</span>
+            <span class="passport-item-label">${s.shortTitle}</span>
           </button>
         `;
       }).join('');
@@ -2171,6 +3742,13 @@
         if (!state.isSpinning) selectStation(state.activeIndex + 1, false);
       });
 
+      document.getElementById('backToWheelBtn').addEventListener('click', () => {
+        const wheelSec = document.getElementById('wheelSection');
+        if (wheelSec) {
+          wheelSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+
       // Toggle de sonido
       document.getElementById('soundToggleBtn').addEventListener('click', async () => {
         state.soundEnabled = !state.soundEnabled;
@@ -2207,7 +3785,7 @@
       document.getElementById('openRectorQuickBtn').addEventListener('click', () => {
         if (!state.isSpinning) {
           selectStation(7, false);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          scrollToDetailCard(true);
         }
       });
 
