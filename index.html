@@ -1,0 +1,2259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ruleta Interactiva del Graduado | Católica del Norte UCN</title>
+
+  <!-- Google Fonts: Outfit (Display) & Plus Jakarta Sans (Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js para los íconos 3D interactivos en tiempo real -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Tone.js para efectos de sonido sintetizados (sin archivos externos) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <!-- QRCode.js para generar códigos QR escaneables de cada enlace institucional -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Outfit', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            ucn: {
+              deep: '#071128',
+              navy: '#0F224F',
+              royal: '#1A3673',
+              cyan: '#00C2FF',
+              sky: '#38BDF8',
+              gold: '#F5C542',
+              amber: '#F59E0B',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --ucn-deep: #071128;
+      --ucn-navy: #0f224f;
+      --ucn-cyan: #00c2ff;
+      --ucn-gold: #f5c542;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background-color: var(--ucn-deep);
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Fondo estelar animado con auroras institucionales */
+    .aurora-bg {
+      background:
+        radial-gradient(circle at 12% 18%, rgba(0, 194, 255, 0.18), transparent 40%),
+        radial-gradient(circle at 88% 15%, rgba(245, 197, 66, 0.14), transparent 38%),
+        radial-gradient(circle at 50% 85%, rgba(26, 54, 115, 0.55), transparent 55%),
+        linear-gradient(160deg, #050c1f 0%, #0a1838 48%, #071128 100%);
+    }
+
+    /* Tarjetas con efecto vidrio esmerilado premium */
+    .glass-panel {
+      background: rgba(15, 34, 79, 0.52);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 24px 60px rgba(2, 8, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .glass-card-light {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* Escenario 3D de la ruleta */
+    .wheel-stage {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      user-select: none;
+      touch-action: none;
+    }
+
+    /* Halo luminoso pulsante detrás de la ruleta */
+    .wheel-halo {
+      position: absolute;
+      inset: -14px;
+      border-radius: 9999px;
+      background: conic-gradient(
+        from 0deg,
+        rgba(0, 194, 255, 0.45),
+        rgba(245, 197, 66, 0.45),
+        rgba(124, 58, 237, 0.35),
+        rgba(0, 194, 255, 0.45)
+      );
+      filter: blur(26px);
+      opacity: 0.65;
+      animation: haloRotate 14s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes haloRotate {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Puntero 3D metálico en la parte superior */
+    .wheel-pointer-wrap {
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.65));
+      pointer-events: none;
+    }
+
+    .wheel-pointer {
+      transform-origin: 50% 18%;
+      transition: transform 0.06s ease-out;
+    }
+
+    /* Botón central 3D GIRAR */
+    .hub-spin-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 25;
+      width: 23%;
+      height: 23%;
+      min-width: 78px;
+      min-height: 78px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 25%, #fff5cc 0%, #f5c542 38%, #c98a10 85%, #8a5600 100%);
+      border: 4px solid rgba(255, 255, 255, 0.9);
+      box-shadow:
+        0 12px 28px rgba(0, 0, 0, 0.6),
+        0 0 28px rgba(245, 197, 66, 0.55),
+        inset 0 4px 8px rgba(255, 255, 255, 0.75),
+        inset 0 -6px 12px rgba(120, 65, 0, 0.55);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+
+    .hub-spin-btn:hover:not(:disabled) {
+      transform: translate(-50%, -50%) scale(1.07);
+      box-shadow:
+        0 16px 34px rgba(0, 0, 0, 0.65),
+        0 0 40px rgba(0, 194, 255, 0.7),
+        inset 0 4px 10px rgba(255, 255, 255, 0.9);
+    }
+
+    .hub-spin-btn:active:not(:disabled) {
+      transform: translate(-50%, -50%) scale(0.95);
+    }
+
+    .hub-spin-btn:disabled {
+      cursor: not-allowed;
+      filter: brightness(0.92);
+    }
+
+    /* Capa de íconos 3D SVG sincronizada con la rotación de la ruleta */
+    .wheel-icons-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      will-change: transform;
+    }
+
+    .slice-3d-badge {
+      position: absolute;
+      width: 56px;
+      height: 56px;
+      margin-left: -28px;
+      margin-top: -28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.48));
+      transition: transform 0.25s ease;
+    }
+
+    @media (max-width: 480px) {
+      .slice-3d-badge {
+        width: 42px;
+        height: 42px;
+        margin-left: -21px;
+        margin-top: -21px;
+      }
+    }
+
+    /* Botón CTA principal estilo 3D brillante */
+    .btn-3d-gold {
+      background: linear-gradient(135deg, #fde047 0%, #f59e0b 55%, #d97706 100%);
+      color: #071128;
+      box-shadow:
+        0 10px 25px rgba(245, 158, 11, 0.35),
+        inset 0 2px 0 rgba(255, 255, 255, 0.6),
+        0 4px 0 #92400e;
+      transition: all 0.16s ease;
+    }
+
+    .btn-3d-gold:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow:
+        0 14px 30px rgba(245, 158, 11, 0.5),
+        inset 0 2px 0 rgba(255, 255, 255, 0.75),
+        0 6px 0 #92400e;
+    }
+
+    .btn-3d-gold:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.3), 0 1px 0 #92400e;
+    }
+
+    .btn-3d-cyan {
+      background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+      color: #ffffff;
+      box-shadow:
+        0 8px 20px rgba(2, 132, 199, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        0 3px 0 #075985;
+      transition: all 0.16s ease;
+    }
+
+    .btn-3d-cyan:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    .btn-3d-cyan:active {
+      transform: translateY(2px);
+    }
+
+    /* Escenario del visor Three.js 3D interactivo */
+    .three-pedestal {
+      background: radial-gradient(circle at 50% 35%, rgba(0, 194, 255, 0.25), rgba(7, 17, 40, 0.92) 72%);
+      border: 2px solid rgba(56, 189, 248, 0.45);
+      box-shadow:
+        0 16px 35px rgba(0, 0, 0, 0.55),
+        0 0 25px rgba(0, 194, 255, 0.28),
+        inset 0 0 18px rgba(0, 194, 255, 0.18);
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .three-pedestal:active {
+      cursor: grabbing;
+    }
+
+    /* Animación suave Ken Burns en imágenes de graduados Pexels */
+    .ken-burns {
+      animation: kenBurns 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes kenBurns {
+      0% { transform: scale(1) translate3d(0, 0, 0); }
+      100% { transform: scale(1.09) translate3d(-1.5%, -1.5%, 0); }
+    }
+
+    /* Flotación suave para íconos 3D */
+    .float-3d {
+      animation: float3d 3.4s ease-in-out infinite;
+    }
+
+    @keyframes float3d {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    /* Animación de aparición del contenido */
+    .reveal-card {
+      animation: revealSlide 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes revealSlide {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Canvas de estrellas y confeti */
+    #starsCanvas, #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #starsCanvas { z-index: 0; }
+    #confettiCanvas { z-index: 80; }
+
+    /* Scrollbar sutil */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #071128; }
+    ::-webkit-scrollbar-thumb { background: #1e3a8a; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #00c2ff; }
+  </style>
+</head>
+
+<body class="aurora-bg min-h-screen relative selection:bg-ucn-cyan selection:text-ucn-deep">
+  <!-- Fondo animado de partículas estelares -->
+  <canvas id="starsCanvas"></canvas>
+
+  <!-- Capa de confeti para celebraciones -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Contenedor principal -->
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex flex-col gap-6">
+
+    <!-- ==================== HEADER INSTITUCIONAL ==================== -->
+    <header class="glass-panel rounded-3xl px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <!-- Emblema 3D Estrella Brújula UCN -->
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-ucn-cyan/30 via-ucn-royal to-ucn-deep border border-ucn-cyan/50 flex items-center justify-center shadow-lg shadow-ucn-cyan/20 shrink-0">
+          <svg viewBox="0 0 64 64" class="w-9 h-9" aria-hidden="true">
+            <defs>
+              <linearGradient id="logoStar" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="55%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#f5c542" />
+              </linearGradient>
+            </defs>
+            <circle cx="32" cy="32" r="21" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="88 26" stroke-linecap="round" />
+            <path d="M32 6 L36.5 27.5 L58 32 L36.5 36.5 L32 58 L27.5 36.5 L6 32 L27.5 27.5 Z" fill="url(#logoStar)" />
+            <circle cx="32" cy="32" r="4.5" fill="#071128" stroke="#f5c542" stroke-width="2" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-display font-extrabold text-base sm:text-xl tracking-tight text-white">
+              Católica del Norte
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-ucn-gold/20 text-ucn-gold border border-ucn-gold/40">
+              Graduado UCN
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-sky-200/80 font-medium">
+            Fundación Universitaria · <span class="text-ucn-cyan font-semibold">Cambias de etapa, no de familia.</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Controles de Progreso y Sonido -->
+      <div class="flex items-center gap-2.5 sm:gap-3 ml-auto">
+        <!-- Indicador Pasaporte del Graduado -->
+        <button
+          id="passportBadgeBtn"
+          type="button"
+          class="flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 transition cursor-pointer"
+          title="Ver tu progreso de exploración"
+        >
+          <span class="text-lg">🎓</span>
+          <div class="text-left leading-tight">
+            <div class="text-[10px] uppercase tracking-wider text-sky-300 font-bold">Pasaporte</div>
+            <div class="text-xs sm:text-sm font-display font-extrabold text-white">
+              <span id="discoveredCount">0</span> / 8 descubiertos
+            </div>
+          </div>
+          <div class="w-14 sm:w-20 h-2 bg-ucn-deep/80 rounded-full overflow-hidden border border-white/10">
+            <div id="passportBar" class="h-full bg-gradient-to-r from-ucn-cyan to-ucn-gold rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </button>
+
+        <!-- Toggle de Audio -->
+        <button
+          id="soundToggleBtn"
+          type="button"
+          class="p-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-white transition flex items-center justify-center"
+          aria-label="Activar o silenciar sonido"
+          title="Sonido interactivo"
+        >
+          <svg id="soundOnIcon" class="w-5 h-5 text-ucn-cyan" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+          </svg>
+          <svg id="soundOffIcon" class="w-5 h-5 text-slate-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== HERO INTRO COMPACTO ==================== -->
+    <section class="text-center max-w-3xl mx-auto px-2">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-ucn-cyan/15 border border-ucn-cyan/35 text-ucn-cyan text-xs font-bold uppercase tracking-wider mb-2.5">
+        <span class="w-2 h-2 rounded-full bg-ucn-gold animate-ping"></span>
+        ¡Aún hay mucho por descubrir!
+      </div>
+      <h1 class="font-display font-black text-3xl sm:text-4xl lg:text-5xl tracking-tight text-white leading-tight">
+        Explora tu universo como
+        <span class="bg-gradient-to-r from-ucn-cyan via-sky-300 to-ucn-gold bg-clip-text text-transparent">
+          Graduado UCN
+        </span>
+      </h1>
+      <p class="mt-2 text-sm sm:text-base text-slate-300">
+        Gira la ruleta con un clic o deslízala con tu mano, rota los <strong>íconos en 3D</strong> y descubre todos los beneficios, oportunidades y mensajes que la Católica del Norte tiene para ti.
+      </p>
+    </section>
+
+    <!-- ==================== ZONA PRINCIPAL: RULETA + PANEL DE EXPLORACIÓN 3D ==================== -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+      <!-- COLUMNA IZQUIERDA: RULETA INTERACTIVA -->
+      <section class="lg:col-span-6 flex flex-col items-center gap-5">
+        <div class="glass-panel rounded-[2rem] p-4 sm:p-7 w-full flex flex-col items-center relative overflow-hidden">
+          <!-- Etiqueta superior sutil -->
+          <div class="w-full flex items-center justify-between text-xs text-sky-200/80 mb-3 px-1">
+            <span class="flex items-center gap-1.5 font-semibold">
+              <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+              Arrastra la ruleta o pulsa GIRAR
+            </span>
+            <span id="spinStatusBadge" class="px-2.5 py-0.5 rounded-full bg-white/10 text-ucn-gold font-bold">
+              Lista para girar
+            </span>
+          </div>
+
+          <!-- Escenario de la Ruleta -->
+          <div id="wheelStage" class="wheel-stage">
+            <div class="wheel-halo"></div>
+
+            <!-- Puntero 3D Metálico Superior -->
+            <div class="wheel-pointer-wrap">
+              <svg id="wheelPointer" class="wheel-pointer w-12 h-14 sm:w-14 sm:h-16" viewBox="0 0 60 72">
+                <defs>
+                  <linearGradient id="ptrGold" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#fff8d6" />
+                    <stop offset="45%" stop-color="#f5c542" />
+                    <stop offset="100%" stop-color="#b45309" />
+                  </linearGradient>
+                  <linearGradient id="ptrGem" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#38bdf8" />
+                    <stop offset="100%" stop-color="#0369a1" />
+                  </linearGradient>
+                </defs>
+                <path d="M30 68 L8 24 C4 14 12 4 30 4 C48 4 56 14 52 24 Z" fill="url(#ptrGold)" stroke="#ffffff" stroke-width="2.5" />
+                <circle cx="30" cy="22" r="9" fill="url(#ptrGem)" stroke="#fff" stroke-width="2" />
+                <circle cx="27" cy="19" r="3" fill="#ffffff" opacity="0.85" />
+              </svg>
+            </div>
+
+            <!-- Canvas de alta resolución para la ruleta -->
+            <canvas id="wheelCanvas" class="w-full h-full block rounded-full cursor-grab active:cursor-grabbing"></canvas>
+
+            <!-- Capa de íconos 3D SVG sincronizada con la rotación -->
+            <div id="wheelIconsOverlay" class="wheel-icons-overlay"></div>
+
+            <!-- Botón Central 3D GIRAR -->
+            <button id="hubSpinBtn" type="button" class="hub-spin-btn" aria-label="Girar la ruleta">
+              <svg viewBox="0 0 40 40" class="w-6 h-6 sm:w-7 sm:h-7 mb-0.5 drop-shadow">
+                <path d="M20 3 L23.5 16.5 L37 20 L23.5 23.5 L20 37 L16.5 23.5 L3 20 L16.5 16.5 Z" fill="#071128" />
+              </svg>
+              <span class="font-display font-black text-[11px] sm:text-sm tracking-wider text-ucn-deep leading-none">
+                GIRAR
+              </span>
+            </button>
+          </div>
+
+          <!-- Botonera debajo de la Ruleta -->
+          <div class="w-full mt-6 flex flex-wrap items-center justify-center gap-3">
+            <button
+              id="mainSpinBtn"
+              type="button"
+              class="btn-3d-gold font-display font-extrabold text-sm sm:text-base px-7 py-3.5 rounded-2xl flex items-center gap-2.5 cursor-pointer"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>Girar la Ruleta</span>
+            </button>
+
+            <button
+              id="spinUnexploredBtn"
+              type="button"
+              class="px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-display font-bold text-sm transition flex items-center gap-2 cursor-pointer"
+              title="Gira directo hacia una estación que aún no hayas descubierto"
+            >
+              <span>✨</span>
+              <span>Descubrir Pendiente</span>
+            </button>
+          </div>
+
+          <!-- Atajo de Navegación Directa por Estaciones (8 píldoras interactivas) -->
+          <div class="w-full mt-5 pt-4 border-t border-white/10">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-sky-300/90">
+                Mapa de Estaciones (clic para explorar)
+              </span>
+              <span class="text-[11px] text-slate-400">Teclas: Espacio / ← →</span>
+            </div>
+            <div id="stationPills" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COLUMNA DERECHA: TARJETA DE EXPLORACIÓN CON VISOR 3D THREE.JS + PEXELS -->
+      <section class="lg:col-span-6 flex flex-col gap-5">
+        <article id="detailCard" class="glass-panel rounded-[2rem] overflow-hidden flex flex-col reveal-card">
+          <!-- Cabecera con fotografía real de graduados de Pexels + Visor Three.js 3D -->
+          <div class="relative h-56 sm:h-64 overflow-hidden bg-ucn-navy">
+            <img
+              id="detailPhoto"
+              src="https://images.pexels.com/photos/7972743/pexels-photo-7972743.jpeg?auto=compress&cs=tinysrgb&w=900"
+              alt="Graduados celebrando su logro universitario"
+              class="w-full h-full object-cover ken-burns transition-opacity duration-500"
+              onerror="this.onerror=null;this.src='https://placehold.co/900x500/0f224f/38bdf8?text=Graduados+UCN';"
+            />
+            <!-- Degradado cinematográfico sobre la imagen -->
+            <div class="absolute inset-0 bg-gradient-to-t from-[#091636] via-[#091636]/55 to-transparent"></div>
+
+            <!-- Etiqueta de categoría y crédito Pexels -->
+            <div class="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
+              <span id="detailBadge" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-ucn-gold text-ucn-deep shadow-lg">
+                Estación #1
+              </span>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/45 backdrop-blur-md text-white/90 border border-white/15">
+                📷 Foto: Pexels
+              </span>
+            </div>
+
+            <!-- Escenario 3D Interactivo (Three.js Real-Time Canvas) -->
+            <div class="absolute bottom-3 right-4 flex flex-col items-center">
+              <div
+                id="threeViewerContainer"
+                class="three-pedestal w-28 h-28 sm:w-32 sm:h-32 rounded-3xl overflow-hidden relative"
+                title="Arrastra para rotar el ícono 3D"
+              >
+                <canvas id="threeIconCanvas" class="w-full h-full block"></canvas>
+                <span class="absolute bottom-1 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-black/60 text-[9px] font-bold text-ucn-cyan uppercase tracking-wider whitespace-nowrap pointer-events-none">
+                  3D · Arrastra
+                </span>
+              </div>
+            </div>
+
+            <!-- Título superpuesto a la izquierda -->
+            <div class="absolute bottom-4 left-5 right-36 sm:right-40">
+              <p id="detailSubtitle" class="text-xs sm:text-sm font-bold text-ucn-cyan uppercase tracking-wider mb-1">
+                ¡Lo lograste y eso merece celebrarse!
+              </p>
+              <h2 id="detailTitle" class="font-display font-black text-2xl sm:text-3xl text-white leading-tight drop-shadow">
+                ¡Felicitaciones!
+              </h2>
+            </div>
+          </div>
+
+          <!-- Cuerpo del contenido de la estación -->
+          <div class="p-5 sm:p-7 flex flex-col gap-5">
+            <!-- Texto principal -->
+            <div id="detailDescription" class="text-sm sm:text-base text-slate-200 leading-relaxed space-y-3"></div>
+
+            <!-- Tarjetas destacadas internas (por ejemplo 20% descuento, $150.000, Consejos, etc.) -->
+            <div id="detailHighlights" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+            <!-- Botones de Acción Institucionales + QR -->
+            <div id="detailActions" class="flex flex-col gap-2.5 pt-2 border-t border-white/10"></div>
+
+            <!-- Pie de tarjeta con navegación rápida -->
+            <div class="flex items-center justify-between pt-2 text-xs text-slate-400">
+              <button id="prevStationBtn" type="button" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/15 text-slate-200 font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                ← Anterior
+              </button>
+              <span id="stationCounter" class="font-display font-bold text-sky-300">1 / 8</span>
+              <button id="nextStationBtn" type="button" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/15 text-slate-200 font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                Siguiente →
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Tarjeta Mini-Galería Inspiracional de Graduados Pexels -->
+        <div class="glass-panel rounded-3xl p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-display font-bold text-sm sm:text-base text-white flex items-center gap-2">
+              <span class="text-ucn-gold">★</span>
+              Comunidad de Graduados UCN
+            </h3>
+            <span class="text-[11px] text-sky-300/80 font-medium">Galería Pexels</span>
+          </div>
+          <div class="grid grid-cols-4 gap-2.5" id="pexelsStrip">
+            <!-- Se llena dinámicamente para permitir vista rápida -->
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== FOOTER INSTITUCIONAL ==================== -->
+    <footer class="glass-panel rounded-3xl px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-300">
+      <div class="flex items-center gap-2 text-center sm:text-left">
+        <span class="text-ucn-gold font-bold">✦</span>
+        <span><strong>Católica del Norte Fundación Universitaria</strong> · Graduados UCN · Cambias de etapa, no de familia.</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="openRectorQuickBtn" type="button" class="text-ucn-cyan hover:text-white font-semibold underline underline-offset-4 cursor-pointer">
+          Mensaje del Rector
+        </button>
+        <span class="text-white/25">|</span>
+        <button id="resetProgressBtn" type="button" class="text-slate-400 hover:text-white font-medium cursor-pointer">
+          Reiniciar recorrido
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== MODAL DE CÓDIGO QR ESCANEABLE ==================== -->
+  <div id="qrModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div class="glass-panel rounded-3xl max-w-sm w-full p-6 text-center relative border border-ucn-cyan/40 reveal-card">
+      <button id="closeQrModalBtn" type="button" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer" aria-label="Cerrar código QR">
+        ✕
+      </button>
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ucn-cyan/20 text-ucn-cyan text-xs font-bold mb-2">
+        📱 Escanea con tu celular
+      </div>
+      <h3 id="qrModalTitle" class="font-display font-extrabold text-xl text-white mb-1">Enlace Institucional</h3>
+      <p id="qrModalSubtitle" class="text-xs text-slate-300 mb-4 break-all"></p>
+
+      <div class="bg-white p-4 rounded-2xl inline-flex items-center justify-center shadow-xl border-4 border-ucn-gold/70 mb-4">
+        <div id="qrCodeBox" class="w-48 h-48 flex items-center justify-center"></div>
+      </div>
+
+      <div class="flex items-center justify-center gap-2.5">
+        <a id="qrOpenLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-3d-cyan px-4 py-2.5 rounded-xl text-xs font-bold flex-1">
+          Abrir enlace ↗
+        </a>
+        <button id="qrCopyLinkBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-white cursor-pointer">
+          Copiar URL
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PASAPORTE COMPLETADO (8/8) ==================== -->
+  <div id="passportModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="glass-panel rounded-[2rem] max-w-lg w-full p-6 sm:p-8 text-center relative border-2 border-ucn-gold/60 reveal-card">
+      <button id="closePassportModalBtn" type="button" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer" aria-label="Cerrar pasaporte">
+        ✕
+      </button>
+
+      <div class="w-20 h-20 mx-auto mb-3 rounded-3xl bg-gradient-to-br from-ucn-gold via-amber-400 to-amber-600 flex items-center justify-center text-4xl shadow-2xl shadow-ucn-gold/40 float-3d">
+        🏆
+      </div>
+
+      <span class="inline-block px-3 py-1 rounded-full bg-ucn-gold/20 text-ucn-gold text-xs font-extrabold uppercase tracking-wider mb-2">
+        Pasaporte del Graduado UCN
+      </span>
+      <h3 id="passportModalHeading" class="font-display font-black text-2xl sm:text-3xl text-white mb-2">
+        ¡Tu Recorrido de Graduado!
+      </h3>
+      <p id="passportModalText" class="text-sm text-slate-300 mb-5">
+        Explora las 8 estaciones de la ruleta para desbloquear tu insignia oficial de Graduado Explorador Católica del Norte.
+      </p>
+
+      <!-- Lista visual de las 8 estaciones -->
+      <div id="passportGrid" class="grid grid-cols-2 gap-2 text-left mb-5"></div>
+
+      <!-- Personalizador de Insignia cuando llega a 8/8 -->
+      <div id="certificateSection" class="hidden bg-gradient-to-br from-ucn-navy via-ucn-royal to-ucn-deep p-4 rounded-2xl border border-ucn-gold/50 mb-4">
+        <label for="graduateNameInput" class="block text-xs font-bold text-ucn-gold uppercase tracking-wider mb-2">
+          Personaliza tu insignia de celebración:
+        </label>
+        <input
+          id="graduateNameInput"
+          type="text"
+          placeholder="Escribe tu nombre de Graduado UCN..."
+          class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-ucn-cyan mb-3"
+        />
+        <div class="p-3.5 rounded-xl bg-black/30 border border-white/10">
+          <div class="text-[10px] uppercase tracking-widest text-ucn-cyan font-bold">Católica del Norte · Insignia Oficial</div>
+          <div id="certificateNamePreview" class="font-display font-black text-xl text-ucn-gold mt-1">Orgulloso/a Graduado/a UCN</div>
+          <p class="text-xs text-slate-300 mt-1 italic">"Cambias de etapa, no de familia. Que tus conocimientos, valores y vocación de servicio transformen vidas."</p>
+        </div>
+      </div>
+
+      <button id="continueExploreBtn" type="button" class="btn-3d-gold w-full py-3 rounded-2xl font-display font-extrabold text-sm cursor-pointer">
+        Seguir Explorando la Ruleta
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST DE NOTIFICACIONES (SIN ALERT) ==================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[90] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== LÓGICA PRINCIPAL DE LA APLICACIÓN ==================== -->
+  <script>
+    /**
+     * =========================================================================
+     * DATOS COMPLETOS DE LAS 8 ESTACIONES DEL GRADUADO UCN
+     * Extraídos íntegramente de "Ruleta graduados.pdf" y
+     * "Información para la pizza de graduado (1).docx"
+     * =========================================================================
+     */
+    const STATIONS = [
+      {
+        id: 'felicitaciones',
+        shortTitle: '¡Felicitaciones!',
+        wheelLabel: 'FELICITACIONES',
+        subtitle: '¡Lo lograste y eso merece celebrarse!',
+        badge: 'Celebración UCN',
+        colorA: '#0ea5e9',
+        colorB: '#0369a1',
+        accentHex: '#38bdf8',
+        threeModel: 'cap',
+        photo: 'https://images.pexels.com/photos/7972743/pexels-photo-7972743.jpeg?auto=compress&cs=tinysrgb&w=900',
+        photoAlt: 'Graduados lanzando sus birretes al aire celebrando su logro',
+        description: [
+          'Detrás de este título hay horas de esfuerzo, sacrificios, aprendizajes y sueños que nunca dejaste de perseguir.',
+          'Hoy el mundo recibe a un nuevo profesional y nosotros celebramos el orgullo de haberte acompañado en cada paso de este camino.'
+        ],
+        highlights: [
+          { icon: '🎓', title: 'Cambias de etapa, no de familia', text: 'Sigues siendo parte esencial de la Católica del Norte.' },
+          { icon: '🌟', title: '¡Aún hay mucho por descubrir!', text: 'Gira la ruleta y conoce todos tus beneficios como graduado.' }
+        ],
+        links: [],
+        svg3D: `
+          <svg viewBox="0 0 64 64" class="w-full h-full">
+            <defs>
+              <linearGradient id="gCap1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#1e3a8a"/>
+              </linearGradient>
+              <linearGradient id="gGold1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#d97706"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="32" cy="54" rx="18" ry="5" fill="rgba(0,0,0,0.35)"/>
+            <path d="M16 32v10c0 5 7 9 16 9s16-4 16-9V32" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+            <polygon points="32,12 58,25 32,38 6,25" fill="url(#gCap1)" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+            <polygon points="32,12 58,25 32,31" fill="rgba(255,255,255,0.22)"/>
+            <path d="M51 28v15" stroke="url(#gGold1)" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="51" cy="45" r="4" fill="url(#gGold1)"/>
+            <circle cx="32" cy="25" r="3.5" fill="url(#gGold1)"/>
+          </svg>
+        `
+      },
+      {
+        id: 'formacion',
+        shortTitle: 'Sigue Formándote',
+        wheelLabel: 'POSGRADOS Y CURSOS',
+        subtitle: 'Que este logro sea el comienzo de muchos más',
+        badge: 'Formación Continua',
+        colorA: '#6366f1',
+        colorB: '#3730a3',
+        accentHex: '#818cf8',
+        threeModel: 'books',
+        photo: 'https://images.pexels.com/photos/7777679/pexels-photo-7777679.jpeg?auto=compress&cs=tinysrgb&w=900',
+        photoAlt: 'Estudiantes universitarios potenciando su formación con portátiles',
+        description: [
+          'Potencia tu perfil profesional con nuestra amplia oferta virtual de <strong>posgrados, diplomados, cursos y programas de formación continua</strong>.',
+          'Con la modalidad virtual de la UCN puedes seguir creciendo académicamente desde cualquier lugar del mundo.'
+        ],
+        highlights: [
+          { icon: '📚', title: 'Educación Superior', text: 'Especializaciones, maestrías y nuevos programas virtuales.' },
+          { icon: '🚀', title: 'Extensión y Diplomados', text: 'Cursos cortos y formación continua actualizada.' }
+        ],
+        links: [
+          { label: 'Oferta de Educación Superior', url: 'https://ucn.edu.co/programas-virtuales/', primary: true },
+          { label: 'Extensión y Educación Continua', url: 'https://ucn.edu.co/extension/educacion-continua/', primary: false }
+        ],
+        svg3D: `
+          <svg viewBox="0 0 64 64" class="w-full h-full">
+            <defs>
+              <linearGradient id="gBk1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c4b5fd"/><stop offset="100%" stop-color="#4f46e5"/></linearGradient>
+              <linearGradient id="gBk2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#ea580c"/></linearGradient>
+            </defs>
+            <rect x="12" y="34" width="40" height="14" rx="4" fill="url(#gBk1)" stroke="#fff" stroke-width="1.8"/>
+            <rect x="16" y="21" width="36" height="14" rx="4" fill="url(#gBk2)" stroke="#fff" stroke-width="1.8"/>
+            <rect x="10" y="10" width="38" height="12" rx="4" fill="#38bdf8" stroke="#fff" stroke-width="1.8"/>
+            <line x1="18" y1="16" x2="40" y2="16" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+            <circle cx="48" cy="41" r="3" fill="#fef08a"/>
+          </svg>
+        `
+      },
+      {
+        id: 'centro_virtual',
+        shortTitle: 'Centro Virtual del Graduado',
+        wheelLabel: 'CENTRO VIRTUAL',
+        subtitle: 'Ahora haces parte de nuestra comunidad de graduados UCN',
+        badge: 'Comunidad & Red',
+        colorA: '#06b6d4',
+        colorB: '#0e7490',
+        accentHex: '#22d3ee',
+        threeModel: 'globe',
+        photo: 'https://images.pexels.com/photos/6684534/pexels-photo-6684534.jpeg?auto=compress&cs=tinysrgb&w=900',
+        photoAlt: 'Grupo de graduados y profesionales conectados en comunidad',
+        description: [
+          'Descubre <strong>servicios, experiencias y espacios de encuentro</strong> diseñados especialmente para mantenerte conectado con tu alma mater.',
+          'Encuentra eventos, bienestar para graduados, networking y acompañamiento permanente en un solo espacio virtual.'
+        ],
+        highlights: [
+          { icon: '🌐', title: 'Red de Graduados', text: 'Conecta con colegas y profesionales UCN en todo el país.' },
+          { icon: '🤝', title: 'Espacios de Encuentro', text: 'Charlas, encuentros académicos y experiencias exclusivas.' }
+        ],
+        links: [
+          { label: 'Explorar Centro Virtual del Graduado', url: 'https://ucn.edu.co/centros-y-servicios/centros-virtuales/centro-virtual-del-graduado/', primary: true }
+        ],
+        svg3D: `
+          <svg viewBox="0 0 64 64" class="w-full h-full">
+            <defs>
+              <radialGradient id="gGlb" cx="35%" cy="30%" r="65%">
+                <stop offset="0%" stop-color="#a5f3fc"/><stop offset="55%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#164e63"/>
+              </radialGradient>
+            </defs>
+            <circle cx="32" cy="32" r="20" fill="url(#gGlb)" stroke="#ffffff" stroke-width="2"/>
+            <ellipse cx="32" cy="32" rx="20" ry="8" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.8"/>
+            <ellipse cx="32" cy="32" rx="9" ry="20" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.8"/>
+            <circle cx="48" cy="18" r="5" fill="#f5c542" stroke="#fff" stroke-width="1.5"/>
+          </svg>
+        `
+      },
+      {
+        id: 'oportunidades',
+        shortTitle: 'Oportunidades Laborales',
+        wheelLabel: 'BANCO DE EMPLEO',
+        subtitle: 'Impulsa tu desarrollo profesional',
+        badge: 'Talento UCN',
+        colorA: '#10b981',
+        colorB: '#047857',
+        accentHex: '#34d399',
+        threeModel: 'briefcase',
+        photo: 'https://images.pexels.com/photos/7988745/pexels-photo-7988745.jpeg?auto=compress&cs=tinysrgb&w=900',
+        photoAlt: 'Jóvenes profesionales trabajando con computadores en oficina moderna',
+        description: [
+          'Impulsa tu desarrollo profesional con el <strong>Banco de Oportunidades Laborales UCN</strong>.',
+          'Explora vacantes actualizadas, postúlate en línea y conecta con organizaciones aliadas que valoran el talento y la ética de nuestros graduados.'
+        ],
+        highlights: [
+          { icon: '💼', title: 'Vacantes Activas', text: 'Ofertas laborales verificadas para diferentes áreas del saber.' },
+          { icon: '📈', title: 'Proyección Profesional', text: 'Conecta directamente con empresas que buscan talento UCN.' }
+        ],
+        links: [
+          { label: 'Acceder al Banco de Oportunidades', url: 'https://banco.ucn.edu.co/portal', primary: true }
+        ],
+        svg3D: `
+          <svg viewBox="0 0 64 64" class="w-full h-full">
+            <defs>
+              <linearGradient id="gBrf" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6ee7b7"/><stop offset="100%" stop-color="#047857"/></linearGradient>
+            </defs>
+            <path d="M23 19v-4a4 4 0 014-4h10a4 4 0 014 4v4" fill="none" stroke="#fef08a" stroke-width="4" stroke-linecap="round"/>
+            <rect x="10" y="19" width="44" height="33" rx="7" fill="url(#gBrf)" stroke="#ffffff" stroke-width="2"/>
+            <path d="M10 31h44" stroke="#ffffff" stroke-width="2" opacity="0.7"/>
+            <rect x="27" y="27" width="10" height="8" rx="2" fill="#f5c542" stroke="#fff" stroke-width="1.5"/>
+          </svg>
+        `
+      },
+      {
+        id: 'cuerpos_colegiados',
+        shortTitle: 'Cuerpos Colegiados',
+        wheelLabel: 'PARTICIPACIÓN',
+        subtitle: 'Eres parte activa de esta casa de formación',
+        badge: 'Vida Institucional',
+        colorA: '#8b5cf6',
+        colorB: '#5b21b6',
+        accentHex: '#a78bfa',
+        threeModel: 'pillars',
+        photo: 'https://images.pexels.com/photos/8297443/pexels-photo-8297443.jpeg?auto=compress&cs=tinysrgb&w=900',
+        photoAlt: 'Profesionales dialogando y aportando ideas en un consejo institucional',
+        description: [
+          'Sigue aportando desde tu nuevo rol como graduado en la vida y las decisiones estratégicas de nuestra institución.',
+          'Participa en las convocatorias oficiales para representar a la comunidad de graduados e integrar los cuerpos colegiados.'
+        ],
+        highlights: [
+          { icon: '🏛️', title: 'Consejo Académico', text: 'Aporta tu visión profesional al rumbo académico institucional.' },
+          { icon: '⚖️', title: 'Consejos de Facultad', text: 'Construye el futuro de los programas desde tu experiencia.' }
+        ],
+        links: [
+          { label: 'Conocer Cuerpos Colegiados UCN', url: 'https://ucn.edu.co/normatividad/cuerpos-colegiados/', primary: true }
+        ],
+        svg3D: `
+          <svg viewBox="0 0 64 64" class="w-full h-full">
+            <defs>
+              <linearGradient id="gPil" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ddd6fe"/><stop offset="100%" stop-color="#6d28d9"/></linearGradient>
+            </defs>
+            <polygon points="32,8 56,22 8,22" fill="#f5c542" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+            <rect x="14" y="25" width="7" height="23" rx="2" fill="url(#gPil)" stroke="#fff" stroke-width="1.5"/>
+            <rect x="28.5" y="25" width="7" height="23" rx="2" fill="url(#gPil)" stroke="#fff" stroke-width="1.5"/>
+            <rect x="43" y="25" width="7" height="23" rx="2" fill="url(#gPil)" stroke="#fff" stroke-width="1.5"/>
+            <rect x="8" y="48" width="48" height="7" rx="3" fill="#e2e8f0" stroke="#fff" stroke-width="1.5"/>
+          </svg>
+        `
+      },
+      {
+        id: 'beneficios',
+        shortTitle: 'Beneficios Exclusivos',
+        wheelLabel: '20% Y BONO $150K',
+        subtitle: 'Descuentos y recompensas pensadas para ti',
+        badge: 'Beneficios VIP',
+        colorA: '#f59e0b',
+        colorB: '#b45309',
+        accentHex: '#fbbf24',
+        threeModel: 'gift',
+        photo: 'https://images.pexels.com/photos/7972760/pexels-photo-7972760.jpeg?auto=compress&cs=tinysrgb&w=900',
+        photoAlt: 'Dos graduados sonriendo felices con sus togas y birretes',
+        description: [
+          'Por ser graduado de la Católica del Norte accedes a <strong>beneficios económicos exclusivos</strong> para seguir creciendo y compartir la experiencia UCN con quienes más quieres.'
+        ],
+        highlights: [
+          { icon: '🎁', title: '20% de Descuento', text: 'En la matrícula de pregrados y posgrados si continúas tu formación con nosotros.' },
+          { icon: '💰', title: 'Recomienda y Gana: $150.000', text: 'Refiere la UCN a amigos o familiares y recibe un bono de $150.000 por cada matrícula efectiva.' }
+        ],
+        links: [
+          { label: 'Ver Beneficio 20% de Descuento', url: 'https://ucn.edu.co/somos-ucn/admisiones/beneficios-formas-de-pago-y-financiacion/', primary: true },
+          { label: 'Programa Recomienda y Gana ($150.000)', url: 'https://ucn.edu.co/somos-ucn/admisiones/recomendando-y-ganando/', primary: false }
+        ],
+        svg3D: `
+          <svg viewBox="0 0 64 64" class="w-full h-full">
+            <defs>
+              <linearGradient id="gGft" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#d97706"/></linearGradient>
+            </defs>
+            <rect x="12" y="26" width="40" height="28" rx="6" fill="url(#gGft)" stroke="#fff" stroke-width="2"/>
+            <rect x="9" y="19" width="46" height="10" rx="4" fill="#fbbf24" stroke="#fff" stroke-width="2"/>
+            <rect x="28" y="19" width="8" height="35" fill="#0ea5e9"/>
+            <path d="M32 19 C22 7 15 16 25 19 M32 19 C42 7 49 16 39 19" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        `
+      },
+      {
+        id: 'actualiza_datos',
+        shortTitle: 'Actualiza tus Datos',
+        wheelLabel: 'ACTUALIZA DATOS',
+        subtitle: 'Permítenos seguir siendo parte de tu historia',
+        badge: 'Conexión Activa',
+        colorA: '#ec4899',
+        colorB: '#9d174d',
+        accentHex: '#f472b6',
+        threeModel: 'idcard',
+        photo: 'https://images.pexels.com/photos/8472804/pexels-photo-8472804.jpeg?auto=compress&cs=tinysrgb&w=900',
+        photoAlt: 'Graduada actualizando su información profesional desde su computador portátil',
+        description: [
+          'Queremos conocer tus logros, acompañar tu crecimiento profesional y compartir contigo nuevas oportunidades, becas y eventos.',
+          '<strong>Mantén tus datos actualizados</strong> en el SGA Campus y sigamos construyendo historia juntos.'
+        ],
+        highlights: [
+          { icon: '🔄', title: 'Datos al Día', text: 'Recibe invitaciones personalizadas y noticias de tu facultad.' },
+          { icon: '✨', title: 'Historias de Éxito', text: 'Comparte tus metas alcanzadas con toda la familia UCN.' }
+        ],
+        links: [
+          { label: 'Actualizar mis Datos en SGA Campus', url: 'https://sga-cloud.casewaresa.com/ucn/sgacampus/', primary: true }
+        ],
+        svg3D: `
+          <svg viewBox="0 0 64 64" class="w-full h-full">
+            <defs>
+              <linearGradient id="gIdc" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f9a8d4"/><stop offset="100%" stop-color="#be185d"/></linearGradient>
+            </defs>
+            <rect x="8" y="15" width="48" height="34" rx="7" fill="url(#gIdc)" stroke="#fff" stroke-width="2"/>
+            <circle cx="22" cy="29" r="6" fill="#fff"/>
+            <path d="M14 42c1.5-4.5 14.5-4.5 16 0" fill="#fff"/>
+            <line x1="34" y1="26" x2="49" y2="26" stroke="#fef08a" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="34" y1="34" x2="46" y2="34" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+          </svg>
+        `
+      },
+      {
+        id: 'mensaje_rector',
+        shortTitle: 'Mensaje del Rector',
+        wheelLabel: 'MENSAJE RECTOR',
+        subtitle: 'Pbro. Eduin Alberto Salazar Giraldo',
+        badge: 'Palabra Institucional',
+        colorA: '#2563eb',
+        colorB: '#1e3a8a',
+        accentHex: '#60a5fa',
+        threeModel: 'compass',
+        photo: 'https://images.pexels.com/photos/11157977/pexels-photo-11157977.jpeg?auto=compress&cs=tinysrgb&w=900',
+        photoAlt: 'Graduada sosteniendo con orgullo su diploma universitario',
+        description: [
+          '<span class="text-ucn-gold font-semibold text-base block mb-2">“Recuerda que la Católica del Norte siempre será tu casa.”</span>',
+          '“Hoy celebramos no solo tu logro académico, sino también la persona y el profesional que has llegado a ser. Que tus conocimientos, valores y vocación de servicio sean instrumentos para transformar vidas.”'
+        ],
+        highlights: [
+          { icon: '🧭', title: 'Pbro. Eduin Alberto Salazar Giraldo', text: 'Rector · Católica del Norte Fundación Universitaria.' },
+          { icon: '💙', title: 'Vocación de Servicio', text: 'Lleva el sello ético, humano y transformador de tu alma mater.' }
+        ],
+        links: [
+          { label: 'Visitar Portal del Graduado UCN', url: 'https://ucn.edu.co/centros-y-servicios/centros-virtuales/centro-virtual-del-graduado/', primary: true }
+        ],
+        svg3D: `
+          <svg viewBox="0 0 64 64" class="w-full h-full">
+            <defs>
+              <linearGradient id="gCmp" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="50%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#f5c542"/></linearGradient>
+            </defs>
+            <circle cx="32" cy="32" r="24" fill="#0f224f" stroke="#38bdf8" stroke-width="2.5"/>
+            <path d="M32 8 L37 27 L56 32 L37 37 L32 56 L27 37 L8 32 L27 27 Z" fill="url(#gCmp)"/>
+            <circle cx="32" cy="32" r="4.5" fill="#071128" stroke="#f5c542" stroke-width="2"/>
+          </svg>
+        `
+      }
+    ];
+
+    /** Fotos adicionales de Pexels para la mini-galería comunitaria */
+    const COMMUNITY_GALLERY = [
+      {
+        url: 'https://images.pexels.com/photos/7972743/pexels-photo-7972743.jpeg?auto=compress&cs=tinysrgb&w=600',
+        caption: '¡Celebrando la meta!',
+        stationIdx: 0
+      },
+      {
+        url: 'https://images.pexels.com/photos/7972760/pexels-photo-7972760.jpeg?auto=compress&cs=tinysrgb&w=600',
+        caption: 'Orgullo Graduado',
+        stationIdx: 5
+      },
+      {
+        url: 'https://images.pexels.com/photos/11157971/pexels-photo-11157971.jpeg?auto=compress&cs=tinysrgb&w=600',
+        caption: 'Sueños cumplidos',
+        stationIdx: 7
+      },
+      {
+        url: 'https://images.pexels.com/photos/7495405/pexels-photo-7495405.jpeg?auto=compress&cs=tinysrgb&w=600',
+        caption: 'Talento en acción',
+        stationIdx: 3
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * ESTADO GLOBAL DE LA APLICACIÓN
+     * =========================================================================
+     */
+    const state = {
+      currentAngle: 0,           // Ángulo actual de la ruleta en radianes
+      angularVelocity: 0,        // Velocidad angular actual (rad/frame)
+      isSpinning: false,
+      activeIndex: 0,
+      discovered: new Set([0]),  // Empieza explorando la bienvenida (estación 0)
+      soundEnabled: true,
+      audioReady: false,
+      lastTickSlice: -1,
+      pointerDeflection: 0,
+      ledPhase: 0,
+      isDraggingWheel: false,
+      dragLastAngle: 0,
+      dragVelocity: 0,
+      passportCompletedShown: false
+    };
+
+    const SLICE_COUNT = STATIONS.length;
+    const SLICE_ARC = (Math.PI * 2) / SLICE_COUNT;
+
+    /**
+     * =========================================================================
+     * MOTOR DE AUDIO SINTETIZADO CON TONE.JS
+     * =========================================================================
+     */
+    let tickSynth = null;
+    let chimeSynth = null;
+
+    async function ensureAudio() {
+      if (!state.soundEnabled) return;
+      try {
+        if (typeof Tone === 'undefined') return;
+        if (!state.audioReady) {
+          await Tone.start();
+          tickSynth = new Tone.MembraneSynth({
+            pitchDecay: 0.015,
+            octaves: 3,
+            envelope: { attack: 0.001, decay: 0.05, sustain: 0 }
+          }).toDestination();
+          tickSynth.volume.value = -14;
+
+          chimeSynth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'triangle' },
+            envelope: { attack: 0.02, decay: 0.35, sustain: 0.12, release: 0.8 }
+          }).toDestination();
+          chimeSynth.volume.value = -10;
+          state.audioReady = true;
+        }
+      } catch (err) {
+        console.warn('Audio no disponible:', err);
+      }
+    }
+
+    function playTickSound() {
+      if (!state.soundEnabled || !state.audioReady || !tickSynth) return;
+      try {
+        tickSynth.triggerAttackRelease('C5', '32n');
+      } catch (e) {}
+    }
+
+    function playCelebrateSound(isGrandFinale = false) {
+      if (!state.soundEnabled || !state.audioReady || !chimeSynth) return;
+      try {
+        const now = Tone.now();
+        if (isGrandFinale) {
+          chimeSynth.triggerAttackRelease(['C5', 'E5', 'G5'], '8n', now);
+          chimeSynth.triggerAttackRelease(['D5', 'F#5', 'A5'], '8n', now + 0.14);
+          chimeSynth.triggerAttackRelease(['E5', 'G#5', 'B5', 'E6'], '2n', now + 0.28);
+        } else {
+          chimeSynth.triggerAttackRelease(['C5', 'E5', 'G5', 'B5'], '4n', now);
+        }
+      } catch (e) {}
+    }
+
+    /**
+     * =========================================================================
+     * NOTIFICACIONES TOAST (SIN USAR ALERT NI CONFIRM)
+     * =========================================================================
+     */
+    function showToast(message, icon = '✨') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto glass-panel px-4 py-3 rounded-2xl border border-ucn-cyan/40 text-xs sm:text-sm font-semibold text-white flex items-center gap-2.5 shadow-2xl reveal-card';
+      el.innerHTML = `<span class="text-base">${icon}</span><span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(10px)';
+        el.style.transition = 'all 0.3s ease';
+        setTimeout(() => el.remove(), 320);
+      }, 3000);
+    }
+
+    /** Copiar al portapapeles de forma segura en iframes */
+    function copyToClipboard(text) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        showToast('Enlace copiado al portapapeles', '📋');
+      } catch (e) {
+        showToast('No se pudo copiar automáticamente', '⚠️');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * RENDERIZADOR DE LA RULETA (CANVAS HIGH-DPI + CAPA DE ÍCONOS 3D SVG)
+     * =========================================================================
+     */
+    const wheelCanvas = document.getElementById('wheelCanvas');
+    const wheelCtx = wheelCanvas.getContext('2d');
+    const wheelIconsOverlay = document.getElementById('wheelIconsOverlay');
+    const wheelPointer = document.getElementById('wheelPointer');
+    const wheelStage = document.getElementById('wheelStage');
+
+    function buildWheelIconsOverlay() {
+      wheelIconsOverlay.innerHTML = '';
+      STATIONS.forEach((station, idx) => {
+        // Ángulo medio de la porción en coordenadas estándar (0 rad = 3 en punto)
+        const midAngle = idx * SLICE_ARC + SLICE_ARC / 2;
+        const radiusPct = 31.5; // % desde el centro
+        const x = 50 + Math.cos(midAngle) * radiusPct;
+        const y = 50 + Math.sin(midAngle) * radiusPct;
+
+        const badge = document.createElement('div');
+        badge.className = 'slice-3d-badge';
+        badge.style.left = `${x}%`;
+        badge.style.top = `${y}%`;
+        // Rotamos ligeramente el ícono para que apunte radialmente hacia afuera
+        const deg = (midAngle * 180) / Math.PI + 90;
+        badge.style.transform = `rotate(${deg}deg)`;
+        badge.innerHTML = station.svg3D;
+        wheelIconsOverlay.appendChild(badge);
+      });
+    }
+
+    function resizeWheelCanvas() {
+      const rect = wheelStage.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const size = Math.max(240, Math.floor(rect.width));
+      wheelCanvas.width = size * dpr;
+      wheelCanvas.height = size * dpr;
+      wheelCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawWheel();
+    }
+
+    /** Calcula qué índice está bajo el puntero superior (-PI/2) */
+    function getSliceIndexAtPointer(angle) {
+      const pointerAngle = -Math.PI / 2;
+      let relative = (pointerAngle - angle) % (Math.PI * 2);
+      if (relative < 0) relative += Math.PI * 2;
+      return Math.floor(relative / SLICE_ARC) % SLICE_COUNT;
+    }
+
+    function drawWheel() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const size = wheelCanvas.width / dpr;
+      const cx = size / 2;
+      const cy = size / 2;
+      const outerR = size * 0.485;
+      const wheelR = size * 0.435;
+
+      wheelCtx.clearRect(0, 0, size, size);
+
+      // 1. Aro exterior metálico 3D con brillo institucional
+      const rimGrad = wheelCtx.createLinearGradient(0, 0, size, size);
+      rimGrad.addColorStop(0, '#1e3a8a');
+      rimGrad.addColorStop(0.35, '#0f224f');
+      rimGrad.addColorStop(0.65, '#38bdf8');
+      rimGrad.addColorStop(1, '#071128');
+
+      wheelCtx.save();
+      wheelCtx.beginPath();
+      wheelCtx.arc(cx, cy, outerR, 0, Math.PI * 2);
+      wheelCtx.fillStyle = rimGrad;
+      wheelCtx.fill();
+      wheelCtx.lineWidth = 3;
+      wheelCtx.strokeStyle = 'rgba(245, 197, 66, 0.85)';
+      wheelCtx.stroke();
+      wheelCtx.restore();
+
+      // 2. 24 Luces LED doradas/cian animadas alrededor del bisel
+      const ledCount = 24;
+      for (let i = 0; i < ledCount; i++) {
+        const a = (i / ledCount) * Math.PI * 2;
+        const lx = cx + Math.cos(a) * ((outerR + wheelR) / 2);
+        const ly = cy + Math.sin(a) * ((outerR + wheelR) / 2);
+        const isLit = (i + Math.floor(state.ledPhase)) % 2 === 0;
+
+        wheelCtx.beginPath();
+        wheelCtx.arc(lx, ly, size * 0.011, 0, Math.PI * 2);
+        wheelCtx.fillStyle = isLit ? '#fde047' : '#38bdf8';
+        wheelCtx.shadowColor = isLit ? '#fde047' : '#38bdf8';
+        wheelCtx.shadowBlur = isLit ? 10 : 4;
+        wheelCtx.fill();
+        wheelCtx.shadowBlur = 0;
+      }
+
+      // 3. Porciones rotatorias de la ruleta
+      wheelCtx.save();
+      wheelCtx.translate(cx, cy);
+      wheelCtx.rotate(state.currentAngle);
+
+      const currentPointerSlice = getSliceIndexAtPointer(state.currentAngle);
+
+      STATIONS.forEach((station, idx) => {
+        const startA = idx * SLICE_ARC;
+        const endA = startA + SLICE_ARC;
+        const midA = startA + SLICE_ARC / 2;
+        const isHighlighted = !state.isSpinning && idx === state.activeIndex;
+
+        // Gradiente radial 3D para cada gajo
+        const grad = wheelCtx.createRadialGradient(0, 0, wheelR * 0.15, 0, 0, wheelR);
+        grad.addColorStop(0, station.colorB);
+        grad.addColorStop(0.62, station.colorA);
+        grad.addColorStop(1, station.colorB);
+
+        wheelCtx.beginPath();
+        wheelCtx.moveTo(0, 0);
+        wheelCtx.arc(0, 0, wheelR, startA, endA);
+        wheelCtx.closePath();
+        wheelCtx.fillStyle = grad;
+        wheelCtx.fill();
+
+        // Resplandor sutil en el gajo seleccionado
+        if (isHighlighted || (state.isSpinning && idx === currentPointerSlice)) {
+          wheelCtx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+          wheelCtx.fill();
+        }
+
+        // Borde dorado divisor
+        wheelCtx.lineWidth = 2;
+        wheelCtx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+        wheelCtx.stroke();
+
+        // Texto curvo / radial en el borde exterior del gajo
+        wheelCtx.save();
+        wheelCtx.rotate(midA);
+        wheelCtx.textAlign = 'center';
+        wheelCtx.textBaseline = 'middle';
+        const fontSize = Math.max(9.5, Math.min(13, size * 0.024));
+        wheelCtx.font = `800 ${fontSize}px Outfit, sans-serif`;
+        wheelCtx.fillStyle = '#ffffff';
+        wheelCtx.shadowColor = 'rgba(0,0,0,0.65)';
+        wheelCtx.shadowBlur = 4;
+
+        // Colocamos el título girado tangencialmente cerca del borde externo
+        wheelCtx.translate(wheelR * 0.855, 0);
+        wheelCtx.rotate(Math.PI / 2);
+        wheelCtx.fillText(station.wheelLabel, 0, 0);
+        wheelCtx.restore();
+
+        // Pequeño indicador de "explorado" en el borde interior
+        if (state.discovered.has(idx)) {
+          wheelCtx.save();
+          wheelCtx.rotate(midA);
+          wheelCtx.beginPath();
+          wheelCtx.arc(wheelR * 0.36, 0, size * 0.011, 0, Math.PI * 2);
+          wheelCtx.fillStyle = '#fde047';
+          wheelCtx.fill();
+          wheelCtx.restore();
+        }
+      });
+
+      // Clavijas doradas metálicas entre porciones
+      for (let i = 0; i < SLICE_COUNT; i++) {
+        const a = i * SLICE_ARC;
+        const px = Math.cos(a) * (wheelR - 5);
+        const py = Math.sin(a) * (wheelR - 5);
+        wheelCtx.beginPath();
+        wheelCtx.arc(px, py, size * 0.013, 0, Math.PI * 2);
+        wheelCtx.fillStyle = '#fef08a';
+        wheelCtx.strokeStyle = '#92400e';
+        wheelCtx.lineWidth = 1.5;
+        wheelCtx.fill();
+        wheelCtx.stroke();
+      }
+
+      // Brillo especular superior en cristal
+      const glossGrad = wheelCtx.createLinearGradient(0, -wheelR, 0, wheelR * 0.3);
+      glossGrad.addColorStop(0, 'rgba(255,255,255,0.18)');
+      glossGrad.addColorStop(1, 'rgba(255,255,255,0)');
+      wheelCtx.beginPath();
+      wheelCtx.arc(0, 0, wheelR, 0, Math.PI * 2);
+      wheelCtx.fillStyle = glossGrad;
+      wheelCtx.fill();
+
+      wheelCtx.restore();
+
+      // Sincronizar la rotación exacta de la capa de íconos 3D SVG
+      wheelIconsOverlay.style.transform = `rotate(${state.currentAngle}rad)`;
+    }
+
+    /**
+     * =========================================================================
+     * FÍSICA DE GIRO + ARRASTRE TÁCTIL / MOUSE SOBRE LA RULETA
+     * =========================================================================
+     */
+    async function spinWheel(targetStationIndex = null) {
+      if (state.isSpinning) return;
+      await ensureAudio();
+
+      state.isSpinning = true;
+      updateSpinButtonsUI(true);
+
+      if (targetStationIndex !== null) {
+        // Calculamos la velocidad inicial precisa para caer en la estación deseada
+        // Fórmula geométrica: distancia total = v0 / (1 - friction)
+        const friction = 0.985;
+        const desiredMidAngle = targetStationIndex * SLICE_ARC + SLICE_ARC / 2;
+        const pointerAngle = -Math.PI / 2;
+        let targetRotation = pointerAngle - desiredMidAngle;
+        // Normalizamos para girar al menos 5 vueltas completas hacia adelante
+        while (targetRotation <= state.currentAngle + Math.PI * 10) {
+          targetRotation += Math.PI * 2;
+        }
+        // Añadimos pequeña variación natural dentro del gajo
+        targetRotation += (Math.random() - 0.5) * (SLICE_ARC * 0.45);
+        const totalDelta = targetRotation - state.currentAngle;
+        state.angularVelocity = totalDelta * (1 - friction);
+      } else {
+        // Giro libre con impulso aleatorio vigoroso
+        state.angularVelocity = 0.32 + Math.random() * 0.24;
+      }
+    }
+
+    function updateSpinButtonsUI(spinning) {
+      const mainBtn = document.getElementById('mainSpinBtn');
+      const hubBtn = document.getElementById('hubSpinBtn');
+      const statusBadge = document.getElementById('spinStatusBadge');
+      mainBtn.disabled = spinning;
+      hubBtn.disabled = spinning;
+      statusBadge.textContent = spinning ? 'Girando...' : '¡Estación descubierta!';
+      statusBadge.className = spinning
+        ? 'px-2.5 py-0.5 rounded-full bg-ucn-cyan/25 text-ucn-cyan font-bold animate-pulse'
+        : 'px-2.5 py-0.5 rounded-full bg-ucn-gold/20 text-ucn-gold font-bold';
+    }
+
+    function onWheelStopped() {
+      state.isSpinning = false;
+      state.angularVelocity = 0;
+      updateSpinButtonsUI(false);
+
+      const landedIdx = getSliceIndexAtPointer(state.currentAngle);
+      const wasNew = !state.discovered.has(landedIdx);
+      selectStation(landedIdx, true);
+
+      // Lanzar confeti de celebración
+      burstConfetti(wasNew ? 65 : 35);
+
+      if (state.discovered.size === SLICE_COUNT && !state.passportCompletedShown) {
+        state.passportCompletedShown = true;
+        playCelebrateSound(true);
+        setTimeout(() => {
+          burstConfetti(140);
+          openPassportModal();
+          showToast('¡Felicidades! Completaste las 8 estaciones del Pasaporte UCN', '🏆');
+        }, 700);
+      } else {
+        playCelebrateSound(false);
+        if (wasNew) {
+          showToast(`¡Desbloqueaste: ${STATIONS[landedIdx].shortTitle}!`, '🎉');
+        }
+      }
+    }
+
+    // Eventos de arrastre manual (Mouse & Touch) para girar la ruleta con la mano
+    function getPointerAngleFromCenter(clientX, clientY) {
+      const rect = wheelCanvas.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      return Math.atan2(clientY - cy, clientX - cx);
+    }
+
+    function startWheelDrag(clientX, clientY) {
+      if (state.isSpinning) return;
+      state.isDraggingWheel = true;
+      state.dragLastAngle = getPointerAngleFromCenter(clientX, clientY);
+      state.dragVelocity = 0;
+    }
+
+    function moveWheelDrag(clientX, clientY) {
+      if (!state.isDraggingWheel) return;
+      const current = getPointerAngleFromCenter(clientX, clientY);
+      let delta = current - state.dragLastAngle;
+      if (delta > Math.PI) delta -= Math.PI * 2;
+      if (delta < -Math.PI) delta += Math.PI * 2;
+      state.currentAngle += delta;
+      state.dragVelocity = delta;
+      state.dragLastAngle = current;
+
+      const sliceNow = getSliceIndexAtPointer(state.currentAngle);
+      if (sliceNow !== state.lastTickSlice) {
+        state.lastTickSlice = sliceNow;
+        state.pointerDeflection = delta >= 0 ? -18 : 18;
+        playTickSound();
+      }
+      drawWheel();
+    }
+
+    async function endWheelDrag() {
+      if (!state.isDraggingWheel) return;
+      state.isDraggingWheel = false;
+      if (Math.abs(state.dragVelocity) > 0.03) {
+        await ensureAudio();
+        state.isSpinning = true;
+        updateSpinButtonsUI(true);
+        // Impulsar en la dirección del arrastre con buena energía
+        const dir = state.dragVelocity >= 0 ? 1 : -1;
+        state.angularVelocity = dir * Math.min(0.55, Math.max(0.18, Math.abs(state.dragVelocity) * 2.4));
+      }
+    }
+
+    wheelCanvas.addEventListener('mousedown', (e) => startWheelDrag(e.clientX, e.clientY));
+    window.addEventListener('mousemove', (e) => moveWheelDrag(e.clientX, e.clientY));
+    window.addEventListener('mouseup', () => endWheelDrag());
+
+    wheelCanvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) startWheelDrag(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    wheelCanvas.addEventListener('touchmove', (e) => {
+      if (state.isDraggingWheel && e.touches.length === 1) {
+        moveWheelDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+    window.addEventListener('touchend', () => endWheelDrag());
+
+    /**
+     * =========================================================================
+     * MOTOR THREE.JS PARA LOS 8 ÍCONOS 3D ESCULPIDOS E INTERACTIVOS
+     * (Sin texturas externas: pura geometría 3D, luces metálicas y rotación táctil)
+     * =========================================================================
+     */
+    let threeScene, threeCamera, threeRenderer, threeActiveGroup;
+    let threeDrag = { active: false, lastX: 0, lastY: 0, rotX: 0.25, rotY: 0.4 };
+
+    function initThreeViewer() {
+      try {
+        if (typeof THREE === 'undefined') return;
+        const container = document.getElementById('threeViewerContainer');
+        const canvas = document.getElementById('threeIconCanvas');
+
+        threeScene = new THREE.Scene();
+        threeCamera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+        threeCamera.position.set(0, 0.4, 4.4);
+
+        threeRenderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        resizeThreeViewer();
+
+        // Iluminación de estudio 3D (clave cálida, contra cian y ambiental)
+        const ambient = new THREE.AmbientLight(0xffffff, 0.72);
+        threeScene.add(ambient);
+
+        const keyLight = new THREE.DirectionalLight(0xfff5d6, 1.15);
+        keyLight.position.set(4, 6, 5);
+        threeScene.add(keyLight);
+
+        const rimLight = new THREE.PointLight(0x00c2ff, 1.4, 15);
+        rimLight.position.set(-4, -2, 3);
+        threeScene.add(rimLight);
+
+        const warmFill = new THREE.PointLight(0xf5c542, 0.9, 15);
+        warmFill.position.set(3, -3, 2);
+        threeScene.add(warmFill);
+
+        // Interacción mouse & touch para rotar el modelo 3D 360°
+        container.addEventListener('mousedown', (e) => {
+          threeDrag.active = true;
+          threeDrag.lastX = e.clientX;
+          threeDrag.lastY = e.clientY;
+        });
+        window.addEventListener('mousemove', (e) => {
+          if (!threeDrag.active) return;
+          threeDrag.rotY += (e.clientX - threeDrag.lastX) * 0.015;
+          threeDrag.rotX += (e.clientY - threeDrag.lastY) * 0.015;
+          threeDrag.lastX = e.clientX;
+          threeDrag.lastY = e.clientY;
+        });
+        window.addEventListener('mouseup', () => { threeDrag.active = false; });
+
+        container.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) {
+            threeDrag.active = true;
+            threeDrag.lastX = e.touches[0].clientX;
+            threeDrag.lastY = e.touches[0].clientY;
+          }
+        }, { passive: true });
+        container.addEventListener('touchmove', (e) => {
+          if (!threeDrag.active || e.touches.length !== 1) return;
+          threeDrag.rotY += (e.touches[0].clientX - threeDrag.lastX) * 0.018;
+          threeDrag.rotX += (e.touches[0].clientY - threeDrag.lastY) * 0.018;
+          threeDrag.lastX = e.touches[0].clientX;
+          threeDrag.lastY = e.touches[0].clientY;
+        }, { passive: true });
+        window.addEventListener('touchend', () => { threeDrag.active = false; });
+
+        buildThreeModelForStation(STATIONS[0].threeModel);
+      } catch (err) {
+        console.warn('Error iniciando Three.js:', err);
+      }
+    }
+
+    function resizeThreeViewer() {
+      if (!threeRenderer || !threeCamera) return;
+      const container = document.getElementById('threeViewerContainer');
+      const w = container.clientWidth || 120;
+      const h = container.clientHeight || 120;
+      threeCamera.aspect = w / h;
+      threeCamera.updateProjectionMatrix();
+      threeRenderer.setSize(w, h, false);
+    }
+
+    /** Construye una escultura 3D distinta en Three.js para cada estación */
+    function buildThreeModelForStation(type) {
+      if (!threeScene || typeof THREE === 'undefined') return;
+      if (threeActiveGroup) {
+        threeScene.remove(threeActiveGroup);
+      }
+
+      const group = new THREE.Group();
+      const matGold = new THREE.MeshStandardMaterial({ color: 0xf5c542, metalness: 0.65, roughness: 0.25 });
+      const matCyan = new THREE.MeshStandardMaterial({ color: 0x00c2ff, metalness: 0.35, roughness: 0.22 });
+      const matNavy = new THREE.MeshStandardMaterial({ color: 0x162e66, metalness: 0.3, roughness: 0.35 });
+      const matWhite = new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.15, roughness: 0.25 });
+      const matEmerald = new THREE.MeshStandardMaterial({ color: 0x10b981, metalness: 0.35, roughness: 0.28 });
+      const matPurple = new THREE.MeshStandardMaterial({ color: 0x8b5cf6, metalness: 0.35, roughness: 0.28 });
+      const matPink = new THREE.MeshStandardMaterial({ color: 0xec4899, metalness: 0.35, roughness: 0.28 });
+
+      if (type === 'cap') {
+        // 1. Birrete de Graduación 3D
+        const board = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.12, 1.75), matNavy);
+        board.position.y = 0.45;
+        board.rotation.y = Math.PI / 4;
+        group.add(board);
+
+        const dome = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.78, 0.62, 24), matNavy);
+        dome.position.y = 0.08;
+        group.add(dome);
+
+        const trim = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.05, 12, 32), matCyan);
+        trim.rotation.x = Math.PI / 2;
+        trim.position.y = -0.2;
+        group.add(trim);
+
+        const btn = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 16), matGold);
+        btn.position.y = 0.56;
+        group.add(btn);
+
+        const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.9, 10), matGold);
+        cord.position.set(0.85, 0.02, 0.0);
+        group.add(cord);
+
+        const tassel = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.36, 14), matGold);
+        tassel.position.set(0.85, -0.52, 0.0);
+        group.add(tassel);
+      } else if (type === 'books') {
+        // 2. Pila de Libros 3D + Diploma enrollado
+        const b1 = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.32, 1.25), matPurple);
+        b1.position.set(0, -0.55, 0);
+        group.add(b1);
+
+        const b2 = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.3, 1.15), matCyan);
+        b2.position.set(0.08, -0.2, 0);
+        b2.rotation.y = 0.18;
+        group.add(b2);
+
+        const diploma = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 1.7, 20), matWhite);
+        diploma.rotation.z = Math.PI / 2;
+        diploma.rotation.y = -0.22;
+        diploma.position.set(0, 0.25, 0);
+        group.add(diploma);
+
+        const ribbon = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.06, 12, 24), matGold);
+        ribbon.rotation.y = Math.PI / 2 - 0.22;
+        ribbon.position.set(0, 0.25, 0);
+        group.add(ribbon);
+      } else if (type === 'globe') {
+        // 3. Globo Orbital Red de Graduados 3D
+        const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.85, 1), matCyan);
+        group.add(core);
+
+        const ring1 = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.055, 14, 48), matGold);
+        ring1.rotation.x = Math.PI / 2.6;
+        group.add(ring1);
+
+        const ring2 = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.045, 14, 48), matWhite);
+        ring2.rotation.x = -Math.PI / 2.6;
+        ring2.rotation.y = Math.PI / 3;
+        group.add(ring2);
+
+        for (let i = 0; i < 4; i++) {
+          const sat = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 14), matGold);
+          const a = (i / 4) * Math.PI * 2;
+          sat.position.set(Math.cos(a) * 1.25, Math.sin(a) * 0.45, Math.sin(a) * 1.1);
+          group.add(sat);
+        }
+      } else if (type === 'briefcase') {
+        // 4. Maletín Ejecutivo + Estrella de Éxito 3D
+        const body = new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.15, 0.55), matEmerald);
+        body.position.y = -0.15;
+        group.add(body);
+
+        const handle = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.075, 12, 24, Math.PI), matGold);
+        handle.position.set(0, 0.42, 0);
+        group.add(handle);
+
+        const clasp = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.24, 0.62), matGold);
+        clasp.position.set(0, 0.05, 0);
+        group.add(clasp);
+
+        const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), matCyan);
+        gem.position.set(0.95, 0.72, 0.15);
+        group.add(gem);
+      } else if (type === 'pillars') {
+        // 5. Templo / Cuerpos Colegiados 3D
+        const base = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.22, 1.1), matWhite);
+        base.position.y = -0.75;
+        group.add(base);
+
+        [-0.62, 0, 0.62].forEach((xPos) => {
+          const col = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 1.1, 16), matPurple);
+          col.position.set(xPos, -0.08, 0);
+          group.add(col);
+        });
+
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(1.28, 0.65, 4), matGold);
+        roof.rotation.y = Math.PI / 4;
+        roof.position.y = 0.75;
+        group.add(roof);
+      } else if (type === 'gift') {
+        // 6. Regalo Dorado VIP + Gema Flotante 3D
+        const box = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.15, 1.3), matGold);
+        box.position.y = -0.22;
+        group.add(box);
+
+        const rib1 = new THREE.Mesh(new THREE.BoxGeometry(1.36, 1.2, 0.26), matCyan);
+        rib1.position.y = -0.22;
+        group.add(rib1);
+
+        const rib2 = new THREE.Mesh(new THREE.BoxGeometry(0.26, 1.2, 1.36), matCyan);
+        rib2.position.y = -0.22;
+        group.add(rib2);
+
+        const bow1 = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.08, 12, 24), matWhite);
+        bow1.position.set(-0.22, 0.56, 0);
+        bow1.rotation.z = 0.5;
+        group.add(bow1);
+
+        const bow2 = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.08, 12, 24), matWhite);
+        bow2.position.set(0.22, 0.56, 0);
+        bow2.rotation.z = -0.5;
+        group.add(bow2);
+      } else if (type === 'idcard') {
+        // 7. Tarjeta Digital Inteligente 3D
+        const card = new THREE.Mesh(new THREE.BoxGeometry(1.85, 1.18, 0.14), matPink);
+        group.add(card);
+
+        const avatar = new THREE.Mesh(new THREE.SphereGeometry(0.25, 18, 18), matWhite);
+        avatar.position.set(-0.48, 0.12, 0.12);
+        group.add(avatar);
+
+        const line1 = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.12, 0.1), matGold);
+        line1.position.set(0.32, 0.2, 0.1);
+        group.add(line1);
+
+        const line2 = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.1, 0.1), matCyan);
+        line2.position.set(0.25, -0.08, 0.1);
+        group.add(line2);
+
+        const halo = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.04, 12, 40), matCyan);
+        halo.rotation.x = Math.PI / 2.2;
+        group.add(halo);
+      } else {
+        // 8. Estrella Brújula UCN 3D (Emblema Institucional)
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.075, 14, 48), matCyan);
+        group.add(ring);
+
+        const starV = new THREE.Mesh(new THREE.OctahedronGeometry(0.45, 0), matGold);
+        starV.scale.set(0.55, 2.7, 0.55);
+        group.add(starV);
+
+        const starH = new THREE.Mesh(new THREE.OctahedronGeometry(0.45, 0), matWhite);
+        starH.scale.set(2.7, 0.55, 0.55);
+        group.add(starH);
+
+        const center = new THREE.Mesh(new THREE.SphereGeometry(0.28, 18, 18), matNavy);
+        group.add(center);
+      }
+
+      threeActiveGroup = group;
+      threeScene.add(threeActiveGroup);
+    }
+
+    /**
+     * =========================================================================
+     * RENDERIZADO DEL PANEL DE DETALLE, PÍLDORAS Y PASAPORTE
+     * =========================================================================
+     */
+    function selectStation(index, fromSpin = false) {
+      state.activeIndex = (index + SLICE_COUNT) % SLICE_COUNT;
+      state.discovered.add(state.activeIndex);
+
+      const station = STATIONS[state.activeIndex];
+      const card = document.getElementById('detailCard');
+
+      // Reiniciar animación suave de aparición
+      card.classList.remove('reveal-card');
+      void card.offsetWidth;
+      card.classList.add('reveal-card');
+
+      // Actualizar foto de Pexels
+      const photoEl = document.getElementById('detailPhoto');
+      photoEl.src = station.photo;
+      photoEl.alt = station.photoAlt;
+
+      // Encabezados
+      document.getElementById('detailBadge').textContent = `Estación #${state.activeIndex + 1} · ${station.badge}`;
+      document.getElementById('detailSubtitle').textContent = station.subtitle;
+      document.getElementById('detailTitle').textContent = station.shortTitle;
+      document.getElementById('stationCounter').textContent = `${state.activeIndex + 1} / ${SLICE_COUNT}`;
+
+      // Descripción
+      document.getElementById('detailDescription').innerHTML = station.description
+        .map((p) => `<p>${p}</p>`)
+        .join('');
+
+      // Destacados
+      document.getElementById('detailHighlights').innerHTML = station.highlights
+        .map(
+          (h) => `
+          <div class="glass-card-light rounded-2xl p-3.5 flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-xl shrink-0">
+              ${h.icon}
+            </div>
+            <div>
+              <h4 class="font-display font-bold text-sm text-white leading-snug">${h.title}</h4>
+              <p class="text-xs text-slate-300 mt-0.5 leading-relaxed">${h.text}</p>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+
+      // Botones de acción + QR
+      const actionsEl = document.getElementById('detailActions');
+      if (station.links.length === 0) {
+        actionsEl.innerHTML = `
+          <button
+            type="button"
+            onclick="spinWheel()"
+            class="btn-3d-cyan w-full py-3 px-4 rounded-2xl font-display font-bold text-sm flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>🎡</span>
+            <span>¡Girar y descubrir mi primer beneficio UCN!</span>
+          </button>
+        `;
+      } else {
+        actionsEl.innerHTML = station.links
+          .map(
+            (lnk) => `
+            <div class="flex items-stretch gap-2">
+              <a
+                href="${lnk.url}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="${lnk.primary ? 'btn-3d-cyan' : 'bg-white/10 hover:bg-white/20 border border-white/20 text-white'} flex-1 py-3 px-4 rounded-2xl font-display font-bold text-xs sm:text-sm flex items-center justify-between gap-2 transition"
+              >
+                <span>${lnk.label}</span>
+                <span class="text-base leading-none">↗</span>
+              </a>
+              <button
+                type="button"
+                onclick="openQrModal('${lnk.label.replace(/'/g, "\\'")}', '${lnk.url}')"
+                class="px-3.5 py-2.5 rounded-2xl bg-ucn-gold/20 hover:bg-ucn-gold/30 border border-ucn-gold/45 text-ucn-gold font-display font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shrink-0"
+                title="Mostrar código QR para escanear"
+              >
+                <span>📱</span>
+                <span>QR</span>
+              </button>
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      // Actualizar modelo 3D en Three.js
+      buildThreeModelForStation(station.threeModel);
+
+      // Si no viene del giro, alinear suavemente la ruleta o redibujar estado activo
+      if (!fromSpin && !state.isSpinning) {
+        const desiredMid = state.activeIndex * SLICE_ARC + SLICE_ARC / 2;
+        state.currentAngle = -Math.PI / 2 - desiredMid;
+      }
+
+      renderStationPills();
+      updatePassportUI();
+      drawWheel();
+    }
+
+    function renderStationPills() {
+      const container = document.getElementById('stationPills');
+      container.innerHTML = STATIONS.map((s, idx) => {
+        const isActive = idx === state.activeIndex;
+        const isDone = state.discovered.has(idx);
+        return `
+          <button
+            type="button"
+            onclick="selectStation(${idx}, false)"
+            class="px-2.5 py-2 rounded-xl text-left transition flex items-center gap-2 border cursor-pointer ${
+              isActive
+                ? 'bg-ucn-cyan/25 border-ucn-cyan text-white shadow-lg shadow-ucn-cyan/20 scale-[1.02]'
+                : isDone
+                ? 'bg-white/10 border-white/15 text-slate-100 hover:bg-white/15'
+                : 'bg-white/[0.04] border-white/10 text-slate-400 hover:bg-white/10 hover:text-white'
+            }"
+          >
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black shrink-0 ${
+              isDone ? 'bg-ucn-gold text-ucn-deep' : 'bg-white/10 text-slate-300'
+            }">
+              ${isDone ? '✓' : idx + 1}
+            </span>
+            <span class="text-[11px] font-bold truncate">${s.shortTitle}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function updatePassportUI() {
+      const count = state.discovered.size;
+      document.getElementById('discoveredCount').textContent = count;
+      document.getElementById('passportBar').style.width = `${(count / SLICE_COUNT) * 100}%`;
+    }
+
+    function renderPexelsStrip() {
+      const strip = document.getElementById('pexelsStrip');
+      strip.innerHTML = COMMUNITY_GALLERY.map(
+        (item) => `
+        <button
+          type="button"
+          onclick="selectStation(${item.stationIdx}, false)"
+          class="group relative aspect-[4/3] rounded-2xl overflow-hidden border border-white/15 hover:border-ucn-gold transition cursor-pointer"
+          title="${item.caption}"
+        >
+          <img
+            src="${item.url}"
+            alt="${item.caption}"
+            class="w-full h-full object-cover group-hover:scale-110 transition duration-500"
+            onerror="this.onerror=null;this.src='https://placehold.co/400x300/0f224f/f5c542?text=UCN';"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-2">
+            <span class="text-[10px] font-bold text-white leading-tight text-left">${item.caption}</span>
+          </div>
+        </button>
+      `
+      ).join('');
+    }
+
+    /**
+     * =========================================================================
+     * MODALES (QR ESCANEABLE & PASAPORTE DEL GRADUADO)
+     * =========================================================================
+     */
+    let activeQrUrl = '';
+
+    function openQrModal(title, url) {
+      activeQrUrl = url;
+      document.getElementById('qrModalTitle').textContent = title;
+      document.getElementById('qrModalSubtitle').textContent = url;
+      document.getElementById('qrOpenLinkBtn').href = url;
+
+      const qrBox = document.getElementById('qrCodeBox');
+      qrBox.innerHTML = '';
+
+      try {
+        if (typeof QRCode !== 'undefined') {
+          new QRCode(qrBox, {
+            text: url,
+            width: 184,
+            height: 184,
+            colorDark: '#0f224f',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.H
+          });
+        } else {
+          qrBox.innerHTML = `<div class="text-ucn-navy text-xs font-bold p-4">Usa el botón "Abrir enlace" para acceder directamente.</div>`;
+        }
+      } catch (e) {
+        qrBox.innerHTML = `<div class="text-ucn-navy text-xs font-bold p-4">Enlace listo para abrir.</div>`;
+      }
+
+      const modal = document.getElementById('qrModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeQrModal() {
+      const modal = document.getElementById('qrModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openPassportModal() {
+      const count = state.discovered.size;
+      const isComplete = count === SLICE_COUNT;
+
+      document.getElementById('passportModalHeading').textContent = isComplete
+        ? '¡Eres un Graduado Explorador UCN!'
+        : `Has descubierto ${count} de 8 estaciones`;
+
+      document.getElementById('passportModalText').textContent = isComplete
+        ? '¡Felicidades! Has recorrido todos los beneficios, oportunidades y mensajes de la Católica del Norte.'
+        : 'Sigue girando la ruleta o selecciona las estaciones pendientes para completar tu pasaporte de graduado.';
+
+      document.getElementById('passportGrid').innerHTML = STATIONS.map((s, idx) => {
+        const done = state.discovered.has(idx);
+        return `
+          <button
+            type="button"
+            onclick="closePassportModal(); selectStation(${idx}, false);"
+            class="p-2.5 rounded-xl border flex items-center gap-2 transition cursor-pointer ${
+              done
+                ? 'bg-emerald-500/15 border-emerald-400/40 text-white'
+                : 'bg-white/5 border-white/10 text-slate-400 hover:bg-white/10'
+            }"
+          >
+            <span class="text-sm">${done ? '✅' : '🔒'}</span>
+            <span class="text-xs font-bold truncate">${s.shortTitle}</span>
+          </button>
+        `;
+      }).join('');
+
+      const certSec = document.getElementById('certificateSection');
+      if (isComplete) {
+        certSec.classList.remove('hidden');
+      } else {
+        certSec.classList.add('hidden');
+      }
+
+      const modal = document.getElementById('passportModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePassportModal() {
+      const modal = document.getElementById('passportModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    /**
+     * =========================================================================
+     * PARTÍCULAS ESTELARES DE FONDO + CONFETI CELEBRATORIO
+     * =========================================================================
+     */
+    const starsCanvas = document.getElementById('starsCanvas');
+    const starsCtx = starsCanvas.getContext('2d');
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const confettiCtx = confettiCanvas.getContext('2d');
+
+    let stars = [];
+    let confettiParticles = [];
+
+    function resizeAmbientCanvases() {
+      starsCanvas.width = window.innerWidth;
+      starsCanvas.height = window.innerHeight;
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+
+      stars = Array.from({ length: 65 }, () => ({
+        x: Math.random() * starsCanvas.width,
+        y: Math.random() * starsCanvas.height,
+        r: Math.random() * 1.8 + 0.5,
+        speed: Math.random() * 0.25 + 0.08,
+        alpha: Math.random() * 0.65 + 0.2,
+        twinkle: Math.random() * 0.02 + 0.005
+      }));
+    }
+
+    function burstConfetti(amount = 60) {
+      const palette = ['#f5c542', '#00c2ff', '#ffffff', '#34d399', '#a78bfa', '#f472b6'];
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight * 0.38;
+      for (let i = 0; i < amount; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 4 + Math.random() * 10;
+        confettiParticles.push({
+          x: cx + (Math.random() - 0.5) * 140,
+          y: cy + (Math.random() - 0.5) * 80,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 4,
+          size: 5 + Math.random() * 6,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.25,
+          life: 1
+        });
+      }
+    }
+
+    /**
+     * =========================================================================
+     * BUCLE PRINCIPAL DE ANIMACIÓN (60 FPS)
+     * =========================================================================
+     */
+    function animateLoop(time) {
+      // 1. Estrellas suaves de fondo
+      starsCtx.clearRect(0, 0, starsCanvas.width, starsCanvas.height);
+      for (const s of stars) {
+        s.y -= s.speed;
+        if (s.y < -5) {
+          s.y = starsCanvas.height + 5;
+          s.x = Math.random() * starsCanvas.width;
+        }
+        s.alpha += Math.sin(time * s.twinkle) * 0.008;
+        starsCtx.beginPath();
+        starsCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        starsCtx.fillStyle = `rgba(186, 230, 253, ${Math.max(0.15, Math.min(0.85, s.alpha))})`;
+        starsCtx.fill();
+      }
+
+      // 2. Física de la ruleta + LEDs + Rebote del puntero
+      state.ledPhase += state.isSpinning ? 0.35 : 0.04;
+
+      if (state.isSpinning) {
+        state.currentAngle += state.angularVelocity;
+        state.angularVelocity *= 0.985;
+
+        const sliceNow = getSliceIndexAtPointer(state.currentAngle);
+        if (sliceNow !== state.lastTickSlice) {
+          state.lastTickSlice = sliceNow;
+          state.pointerDeflection = state.angularVelocity >= 0 ? -24 : 24;
+          playTickSound();
+        }
+
+        if (Math.abs(state.angularVelocity) < 0.0018) {
+          onWheelStopped();
+        }
+      }
+
+      // Retorno elástico del puntero superior
+      state.pointerDeflection *= 0.8;
+      wheelPointer.style.transform = `rotate(${state.pointerDeflection.toFixed(2)}deg)`;
+
+      // Redibujar la ruleta
+      drawWheel();
+
+      // 3. Animar escena 3D de Three.js
+      if (threeRenderer && threeScene && threeCamera && threeActiveGroup) {
+        if (!threeDrag.active) {
+          threeDrag.rotY += 0.012;
+        }
+        threeActiveGroup.rotation.y = threeDrag.rotY;
+        threeActiveGroup.rotation.x = threeDrag.rotX;
+        threeActiveGroup.position.y = Math.sin(time * 0.003) * 0.12;
+        threeRenderer.render(threeScene, threeCamera);
+      }
+
+      // 4. Confeti celebratorio
+      if (confettiParticles.length > 0) {
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        for (let i = confettiParticles.length - 1; i >= 0; i--) {
+          const p = confettiParticles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.22; // gravedad
+          p.vx *= 0.99;
+          p.rot += p.vRot;
+          p.life -= 0.012;
+
+          if (p.life <= 0 || p.y > confettiCanvas.height + 20) {
+            confettiParticles.splice(i, 1);
+            continue;
+          }
+
+          confettiCtx.save();
+          confettiCtx.translate(p.x, p.y);
+          confettiCtx.rotate(p.rot);
+          confettiCtx.globalAlpha = Math.max(0, p.life);
+          confettiCtx.fillStyle = p.color;
+          confettiCtx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+          confettiCtx.restore();
+        }
+      } else {
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+
+      requestAnimationFrame(animateLoop);
+    }
+
+    /**
+     * =========================================================================
+     * EVENT LISTENERS E INICIALIZACIÓN EN WINDOW.ONLOAD
+     * =========================================================================
+     */
+    function bindUIEvents() {
+      document.getElementById('hubSpinBtn').addEventListener('click', () => spinWheel());
+      document.getElementById('mainSpinBtn').addEventListener('click', () => spinWheel());
+
+      // Girar directamente hacia una estación aún no explorada
+      document.getElementById('spinUnexploredBtn').addEventListener('click', () => {
+        const pending = STATIONS.map((_, i) => i).filter((i) => !state.discovered.has(i));
+        if (pending.length === 0) {
+          showToast('¡Ya descubriste las 8 estaciones! Girando libremente...', '🌟');
+          spinWheel();
+        } else {
+          const nextTarget = pending[Math.floor(Math.random() * pending.length)];
+          spinWheel(nextTarget);
+        }
+      });
+
+      document.getElementById('prevStationBtn').addEventListener('click', () => {
+        if (!state.isSpinning) selectStation(state.activeIndex - 1, false);
+      });
+      document.getElementById('nextStationBtn').addEventListener('click', () => {
+        if (!state.isSpinning) selectStation(state.activeIndex + 1, false);
+      });
+
+      // Toggle de sonido
+      document.getElementById('soundToggleBtn').addEventListener('click', async () => {
+        state.soundEnabled = !state.soundEnabled;
+        document.getElementById('soundOnIcon').classList.toggle('hidden', !state.soundEnabled);
+        document.getElementById('soundOffIcon').classList.toggle('hidden', state.soundEnabled);
+        if (state.soundEnabled) {
+          await ensureAudio();
+          showToast('Sonido interactivo activado', '🔊');
+        } else {
+          showToast('Sonido silenciado', '🔇');
+        }
+      });
+
+      // Modales QR y Pasaporte
+      document.getElementById('closeQrModalBtn').addEventListener('click', closeQrModal);
+      document.getElementById('qrModal').addEventListener('click', (e) => {
+        if (e.target.id === 'qrModal') closeQrModal();
+      });
+      document.getElementById('qrCopyLinkBtn').addEventListener('click', () => copyToClipboard(activeQrUrl));
+
+      document.getElementById('passportBadgeBtn').addEventListener('click', openPassportModal);
+      document.getElementById('closePassportModalBtn').addEventListener('click', closePassportModal);
+      document.getElementById('continueExploreBtn').addEventListener('click', closePassportModal);
+      document.getElementById('passportModal').addEventListener('click', (e) => {
+        if (e.target.id === 'passportModal') closePassportModal();
+      });
+
+      document.getElementById('graduateNameInput').addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        document.getElementById('certificateNamePreview').textContent = val || 'Orgulloso/a Graduado/a UCN';
+      });
+
+      // Accesos rápidos del footer
+      document.getElementById('openRectorQuickBtn').addEventListener('click', () => {
+        if (!state.isSpinning) {
+          selectStation(7, false);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+
+      document.getElementById('resetProgressBtn').addEventListener('click', () => {
+        state.discovered = new Set([0]);
+        state.passportCompletedShown = false;
+        selectStation(0, false);
+        showToast('Recorrido reiniciado. ¡Gira de nuevo!', '🔄');
+      });
+
+      // Atajos de teclado (Espacio para girar, flechas para navegar)
+      window.addEventListener('keydown', (e) => {
+        if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          spinWheel();
+        } else if (e.code === 'ArrowRight' && !state.isSpinning) {
+          selectStation(state.activeIndex + 1, false);
+        } else if (e.code === 'ArrowLeft' && !state.isSpinning) {
+          selectStation(state.activeIndex - 1, false);
+        } else if (e.code === 'Escape') {
+          closeQrModal();
+          closePassportModal();
+        }
+      });
+
+      // Redimensionamiento responsivo
+      window.addEventListener('resize', () => {
+        resizeAmbientCanvases();
+        resizeWheelCanvas();
+        resizeThreeViewer();
+      });
+    }
+
+    window.onload = function () {
+      resizeAmbientCanvases();
+      buildWheelIconsOverlay();
+      resizeWheelCanvas();
+      initThreeViewer();
+      renderPexelsStrip();
+      bindUIEvents();
+      selectStation(0, false);
+
+      // Iniciar el bucle de animación una vez cargada toda la página
+      requestAnimationFrame(animateLoop);
+    };
+  </script>
+</body>
+</html>
