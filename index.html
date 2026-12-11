@@ -2602,6 +2602,8 @@
 
     const SLICE_COUNT = STATIONS.length;
     const SLICE_ARC = (Math.PI * 2) / SLICE_COUNT;
+    const WHEEL_FRICTION = 0.974;
+    const WHEEL_STOP_THRESHOLD = 0.003;
 
     /** Estado global de la aplicación */
     const state = {
@@ -2936,23 +2938,21 @@
       updateSpinButtonsUI(true);
 
       if (targetStationIndex !== null) {
-        // Calculamos la velocidad inicial precisa para caer en la estación deseada
-        // Fórmula geométrica: distancia total = v0 / (1 - friction)
-        const friction = 0.985;
+        // Calculamos la velocidad inicial precisa para caer en la estación deseada con giro más ágil
         const desiredMidAngle = targetStationIndex * SLICE_ARC + SLICE_ARC / 2;
         const pointerAngle = -Math.PI / 2;
         let targetRotation = pointerAngle - desiredMidAngle;
-        // Normalizamos para girar al menos 5 vueltas completas hacia adelante
-        while (targetRotation <= state.currentAngle + Math.PI * 10) {
+        // Normalizamos para girar al menos 4 vueltas completas rápidas hacia adelante
+        while (targetRotation <= state.currentAngle + Math.PI * 8) {
           targetRotation += Math.PI * 2;
         }
         // Añadimos pequeña variación natural dentro del gajo
         targetRotation += (Math.random() - 0.5) * (SLICE_ARC * 0.45);
         const totalDelta = targetRotation - state.currentAngle;
-        state.angularVelocity = totalDelta * (1 - friction);
+        state.angularVelocity = totalDelta * (1 - WHEEL_FRICTION) + WHEEL_STOP_THRESHOLD;
       } else {
-        // Giro libre con impulso aleatorio vigoroso
-        state.angularVelocity = 0.32 + Math.random() * 0.24;
+        // Giro libre con impulso inicial más rápido y enérgico
+        state.angularVelocity = 0.48 + Math.random() * 0.26;
       }
     }
 
@@ -2983,7 +2983,7 @@
       // En celular/tablet (o si la tarjeta quedó abajo), bajar suavemente para ver el contenido descubierto
       setTimeout(() => {
         scrollToDetailCard();
-      }, 480);
+      }, 340);
 
       if (state.discovered.size === SLICE_COUNT && !state.passportCompletedShown) {
         state.passportCompletedShown = true;
@@ -2992,7 +2992,7 @@
           burstConfetti(140);
           openPassportModal();
           showToast('¡Felicidades! Completaste las 8 estaciones del Pasaporte UCN', '🏆');
-        }, 1250);
+        }, 1100);
       } else {
         playCelebrateSound(false);
         if (wasNew) {
@@ -3042,9 +3042,9 @@
         await ensureAudio();
         state.isSpinning = true;
         updateSpinButtonsUI(true);
-        // Impulsar en la dirección del arrastre con buena energía
+        // Impulsar en la dirección del arrastre con mayor velocidad
         const dir = state.dragVelocity >= 0 ? 1 : -1;
-        state.angularVelocity = dir * Math.min(0.55, Math.max(0.18, Math.abs(state.dragVelocity) * 2.4));
+        state.angularVelocity = dir * Math.min(0.75, Math.max(0.28, Math.abs(state.dragVelocity) * 2.8));
       }
     }
 
@@ -3646,11 +3646,11 @@
       }
 
       // 2. Física de la ruleta + LEDs + Rebote del puntero
-      state.ledPhase += state.isSpinning ? 0.35 : 0.04;
+      state.ledPhase += state.isSpinning ? 0.45 : 0.04;
 
       if (state.isSpinning) {
         state.currentAngle += state.angularVelocity;
-        state.angularVelocity *= 0.985;
+        state.angularVelocity *= WHEEL_FRICTION;
 
         const sliceNow = getSliceIndexAtPointer(state.currentAngle);
         if (sliceNow !== state.lastTickSlice) {
@@ -3659,7 +3659,7 @@
           playTickSound();
         }
 
-        if (Math.abs(state.angularVelocity) < 0.0018) {
+        if (Math.abs(state.angularVelocity) < WHEEL_STOP_THRESHOLD) {
           onWheelStopped();
         }
       }
