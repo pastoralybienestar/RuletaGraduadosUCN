@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -954,6 +955,63 @@
       display: flex;
       flex-direction: column;
       gap: 0.75rem;
+    }
+
+    /* Reproductor de video embebido (Mensaje del Rector) */
+    .detail-video-wrap {
+      border-radius: 1.25rem;
+      overflow: hidden;
+      border: 1px solid rgba(245, 197, 66, 0.4);
+      background: rgba(7, 17, 40, 0.72);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .detail-video-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.625rem 0.875rem;
+      background: linear-gradient(90deg, rgba(245, 197, 66, 0.16), rgba(0, 194, 255, 0.12));
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .detail-video-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--ucn-gold);
+      letter-spacing: 0.03em;
+    }
+
+    .detail-video-ext {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      color: var(--ucn-cyan);
+      transition: color 0.2s ease;
+    }
+
+    .detail-video-ext:hover {
+      color: #ffffff;
+    }
+
+    .detail-video-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #040a18;
+    }
+
+    .detail-video-iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
     }
 
     .detail-highlights {
@@ -2055,6 +2113,9 @@
             <!-- Texto principal -->
             <div id="detailDescription" class="detail-description"></div>
 
+            <!-- Reproductor de video embebido (visible cuando la estación incluye video) -->
+            <div id="detailVideoContainer" class="detail-video-wrap hidden"></div>
+
             <!-- Tarjetas destacadas internas -->
             <div id="detailHighlights" class="detail-highlights"></div>
 
@@ -2537,6 +2598,11 @@
           '“Hoy celebramos no solo tu logro académico, sino también la persona y el profesional que has llegado a ser.”',
           '“Que tus conocimientos, valores y vocación de servicio sean instrumentos para transformar vidas. Recuerda que la Católica del Norte siempre será tu casa.”'
         ],
+        video: {
+          embedUrl: 'https://www.youtube.com/embed/PoTPrNz81aU?rel=0',
+          watchUrl: 'https://youtu.be/PoTPrNz81aU',
+          title: 'Video oficial · Mensaje del Rector UCN'
+        },
         highlights: [
           {
             icon: '⭐',
@@ -2547,6 +2613,18 @@
             icon: '🏠',
             title: 'Siempre será tu casa',
             text: 'Lleva el propósito humano y transformador UCN a cada lugar donde sirvas.'
+          }
+        ],
+        links: [
+          {
+            label: 'Ver Mensaje del Rector en YouTube',
+            url: 'https://youtu.be/PoTPrNz81aU',
+            primary: true
+          },
+          {
+            label: 'Ir al Centro Virtual del Graduado',
+            url: 'https://ucn.edu.co/centros-y-servicios/centros-virtuales/centro-virtual-del-graduado/',
+            primary: false
           }
         ],
         links: [
@@ -3362,6 +3440,34 @@
         .map((p) => `<p>${p}</p>`)
         .join('');
 
+      // Video embebido (se limpia al cambiar de estación para detener la reproducción)
+      const videoContainer = document.getElementById('detailVideoContainer');
+      if (station.video) {
+        videoContainer.innerHTML = `
+          <div class="detail-video-header">
+            <span class="detail-video-badge">🎬 ${station.video.title}</span>
+            <a href="${station.video.watchUrl}" target="_blank" rel="noopener noreferrer" class="detail-video-ext">
+              Abrir en YouTube ↗
+            </a>
+          </div>
+          <div class="detail-video-frame">
+            <iframe
+              class="detail-video-iframe"
+              src="${station.video.embedUrl}"
+              title="${station.video.title}"
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
+          </div>
+        `;
+        videoContainer.classList.remove('hidden');
+      } else {
+        videoContainer.innerHTML = '';
+        videoContainer.classList.add('hidden');
+      }
+
       // Destacados
       document.getElementById('detailHighlights').innerHTML = station.highlights
         .map(
@@ -3835,3 +3941,4 @@
   </script>
 </body>
 </html>
+```
